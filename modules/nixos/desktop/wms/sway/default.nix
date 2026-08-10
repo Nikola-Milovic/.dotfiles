@@ -21,6 +21,10 @@ in
       desktop.addons.xdg-portal = enabled;
     };
 
+    # Home Manager provides swaylock, but PAM authentication must be
+    # configured at the NixOS level.
+    security.pam.services.swaylock = { };
+
     # programs.sway = enabled;
 
     # services.xserver = enabled;

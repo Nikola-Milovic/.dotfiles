@@ -38,7 +38,11 @@ with lib.${namespace};
         obsidian = enabled;
         text-editor = enabled;
         rustdesk = enabled;
-        wayvnc = enabled;
+        wayvnc = {
+          enable = true;
+          address = "localhost:5901";
+          output = "DP-2";
+        };
         vlc = enabled;
         torrent = enabled;
         cursor = enabled;

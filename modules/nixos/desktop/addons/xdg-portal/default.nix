@@ -43,8 +43,8 @@ in
               # Before removing it, verify the packaged source contains this
               # commit, rebuild, and make a short OBS recording. A working
               # frame should contain real image data rather than solid black.
-              url = "https://github.com/emersion/xdg-desktop-portal-wlr/commit/c613a8bc7cfb.patch";
-              hash = "sha256-YFRD4ilF99JFGmLd6oPFb/ddatkTeHEC6TIVBg4l6Xg=";
+              url = "https://github.com/emersion/xdg-desktop-portal-wlr/commit/c613a8bc7cfbcf5615b59906e247b30b190c8662.patch";
+              hash = "sha256-JgxCK6ItToU7UXoLP84JFtsXQDjDErz6Ri4VNpxtMOM=";
             })
           ];
         });

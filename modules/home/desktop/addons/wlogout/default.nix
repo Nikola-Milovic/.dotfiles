@@ -6,14 +6,49 @@
   ...
 }:
 let
-  inherit (lib) mkIf mkEnableOption;
+  inherit (lib)
+    getExe
+    getExe'
+    mkIf
+    mkEnableOption
+    ;
   inherit (lib.${namespace}) mkBoolOpt;
 
   cfg = config.${namespace}.desktop.addons.wlogout;
+
+  lockAndIdle = pkgs.writeShellApplication {
+    name = "lock-and-idle";
+    text = ''
+      idle_pid=""
+
+      cleanup() {
+        if [[ -n "$idle_pid" ]]; then
+          kill "$idle_pid" 2>/dev/null || true
+          wait "$idle_pid" 2>/dev/null || true
+        fi
+
+        ${getExe' config.wayland.windowManager.sway.package "swaymsg"} "output * power on" >/dev/null 2>&1 || true
+      }
+
+      trap cleanup EXIT INT TERM
+
+      ${getExe pkgs.swayidle} -w \
+        timeout ${toString cfg.monitorOffDelay} '${getExe' config.wayland.windowManager.sway.package "swaymsg"} "output * power off"' \
+        resume '${getExe' config.wayland.windowManager.sway.package "swaymsg"} "output * power on"' &
+      idle_pid=$!
+
+      ${getExe config.programs.swaylock.package}
+    '';
+  };
 in
 {
   options.${namespace}.desktop.addons.wlogout = {
     enable = mkEnableOption "wlogout";
+    monitorOffDelay = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 30;
+      description = "Seconds to wait before powering off outputs after locking from wlogout.";
+    };
   };
 
   config = mkIf cfg.enable {
@@ -24,7 +59,7 @@ in
       layout = [
         {
           label = "lock";
-          action = "saylock";
+          action = getExe lockAndIdle;
           text = "Lock";
           keybind = "l";
         }
@@ -36,7 +71,7 @@ in
         }
         {
           label = "logout";
-          action = "loginctl terminate-user $USER";
+          action = "${getExe' config.wayland.windowManager.sway.package "swaymsg"} exit";
           text = "Logout";
           keybind = "e";
         }
