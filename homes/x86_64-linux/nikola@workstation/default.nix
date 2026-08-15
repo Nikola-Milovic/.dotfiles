@@ -40,7 +40,7 @@ with lib.${namespace};
         rustdesk = enabled;
         wayvnc = {
           enable = true;
-          address = "localhost:5901";
+          address = "0.0.0.0:5910";
           output = "DP-2";
         };
         vlc = enabled;
