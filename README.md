@@ -146,8 +146,20 @@ with `sudo`.
 
 ## Impermanence
 
-The NixOS root filesystem is reset on every boot. To keep state across reboots,
-opt in explicitly:
+The NixOS root filesystem is meant to be reset on every boot. **It currently is
+not**: `boot.initrd.systemd.services.rollback` in
+`modules/nixos/system/impermanence/default.nix` has `wantedBy = [ ]`, so the
+wipe never runs (see the TODO below). Everything therefore survives whether or
+not it is opted in, which means the persist list is untested -- re-enabling the
+rollback would be the moment you discover which paths were never really
+persisted.
+
+A `files = [...]` entry also fails loudly if a real file already sits at the
+target: the bind-mount helper refuses rather than clobbering it, the unit fails
+during `just switch`, and the two copies silently diverge. Fix it by moving the
+authoritative copy under `/persist/...` and starting the unit.
+
+To keep state across reboots, opt in explicitly:
 
 - System state: `modules/nixos/system/impermanence/default.nix`
 - User state: `modules/home/impermanence/default.nix`
@@ -161,6 +173,28 @@ nix run .#backup
 ```
 
 Darwin does not use impermanence.
+
+## Codex
+
+`codex` on the workstation talks to the self-hosted CodexLB in the prod
+Kubernetes cluster, reached only over the tailnet at
+`https://codex-lb-prod.tail469983.ts.net`. Runbook: `docs/codex-lb.md` in the
+`frmlabz/infra` repo.
+
+The provider is configured in `~/.codex/config.toml`, which is not managed by
+Nix. It authenticates with `CODEX_LB_API_KEY`, one key per machine. Codex has
+no dotenv support, so `env_key` needs a genuinely exported variable:
+
+- the key lives in a mode-`0600` `~/.codex/env`, never in the Nix store, which
+  is world-readable;
+- `modules/home/programs/terminal/common/default.nix` sources that file from
+  `programs.bash.initExtra`;
+- `~/.codex` is persisted, so the key survives reboots.
+
+A `custom.services.codex-lb` module used to run CodexLB locally as a Docker
+`oci-containers` unit. It was removed on 2026-08-18 when prod became
+authoritative: the unit had `autoStart = true`, so any rebuild would have
+started a second writer against a by-then-stale SQLite database.
 
 ## Credits
 
