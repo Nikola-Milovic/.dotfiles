@@ -80,7 +80,6 @@ in
       ssh = enabled;
       tailscale = enabled;
       docker = enabled;
-      codex-lb = enabled;
       networkmon = disabled;
       ollama = {
         enable = true;

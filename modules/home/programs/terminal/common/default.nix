@@ -96,6 +96,13 @@ in
       if command -v wt >/dev/null 2>&1; then
         eval "$(command wt config shell init bash)"
       fi
+
+      # CODEX_LB_API_KEY for the codex-lb model provider. Codex has no dotenv
+      # support, so env_key needs a real exported variable. The file is kept
+      # out of the Nix store because the store is world-readable.
+      if [ -r "$HOME/.codex/env" ]; then
+        . "$HOME/.codex/env"
+      fi
     '';
 
     programs = {
