@@ -34,7 +34,29 @@ in
 
     # https://github.com/NixOS/nixpkgs/pull/338181#issuecomment-2344510691
     boot = {
+      kernel.sysctl."kernel.sysrq" = 244;
       tmp.useTmpfs = true;
+    };
+
+    services.earlyoom = {
+      enable = true;
+      enableNotifications = true;
+
+      freeMemThreshold = 15;
+      freeMemKillThreshold = 5;
+
+      # Ignore swap as a trigger so the large swapfile cannot make earlyoom
+      # wait until the desktop is already swap-thrashing.
+      freeSwapThreshold = 100;
+      freeSwapKillThreshold = 100;
+
+      extraArgs = [
+        "--sort-by-rss"
+        "--prefer"
+        "^MainThread$"
+        "--avoid"
+        "^(sway|foot|btop|\\.qemu-system-x8)$"
+      ];
     };
 
     systemd.services.nix-daemon = {

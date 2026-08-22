@@ -38,6 +38,7 @@ Everything defined by this repo uses the `custom.` namespace.
 | `overlays/`       | nixpkgs overlays                                          |
 | `shells/`         | Per-language `nix develop` shells                         |
 | `secrets/`        | SOPS-encrypted secrets                                    |
+| `docs/`           | Operational notes and recovery runbooks                   |
 
 ## Hosts
 
@@ -79,6 +80,12 @@ Format the tree:
 ```sh
 nix fmt
 ```
+
+## Operational Documentation
+
+- [Workstation failsafes](docs/failsafes.md): memory-pressure prevention,
+  earlyoom behavior, Magic SysRq commands, recovery order, and post-incident
+  diagnostics.
 
 ## macOS Package Policy
 
