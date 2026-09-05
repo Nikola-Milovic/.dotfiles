@@ -86,6 +86,9 @@ nix fmt
 - [Workstation failsafes](docs/failsafes.md): memory-pressure prevention,
   earlyoom behavior, Magic SysRq commands, recovery order, and post-incident
   diagnostics.
+- [Pins and patches](docs/pins-and-patches.md): every version pin, overlay,
+  and source patch that only works around an upstream bug, with its removal
+  condition.
 
 ## macOS Package Policy
 

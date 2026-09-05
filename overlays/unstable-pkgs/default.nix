@@ -10,7 +10,6 @@ final: prev: {
     vimPlugins
     wl-gammarelay-rs
     obsidian
-    rustdesk
     tailscale
     wt
     ;

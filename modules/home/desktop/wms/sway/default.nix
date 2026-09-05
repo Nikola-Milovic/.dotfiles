@@ -101,6 +101,17 @@ in
       wrapperFeatures.gtk = true;
       xwayland = true;
 
+      # RustDesk's root service discovers the session (DISPLAY, WAYLAND_DISPLAY,
+      # DBUS_SESSION_BUS_ADDRESS) by reading the environment of xdg-desktop-portal.
+      # With Xwayland running it takes its Xwayland code path, which only accepts
+      # the result when XAUTHORITY is also set; otherwise every variable stays
+      # empty and `rustdesk --server` cannot reach the compositor. Sway never sets
+      # XAUTHORITY. $HOME/.Xauthority is libXau's built-in default, so exporting
+      # it changes nothing for X clients.
+      extraSessionCommands = ''
+        export XAUTHORITY="$HOME/.Xauthority"
+      '';
+
       checkConfig = false;
 
       systemd = {
@@ -159,9 +170,12 @@ in
         startup = [
           # Launch services waiting for the systemd target sway-session.target
           { command = "systemctl --user import-environment; systemctl --user start sway-session.target"; }
-          # Start a user session dbus (required for things like starting
-          # applications through wofi).
-          { command = "dbus-daemon --session --address=unix:path=$XDG_RUNTIME_DIR/bus"; }
+          # Do not start a second session bus here. systemd already provides
+          # dbus-broker on $XDG_RUNTIME_DIR/bus and pam_systemd exports
+          # DBUS_SESSION_BUS_ADDRESS. A manual dbus-daemon on the same socket
+          # path hijacks the bus: the portals then get D-Bus-activated outside
+          # systemd, so they run without their unit's --config, do not log to
+          # the journal, and `systemctl --user restart` cannot reach them.
           # Notification daemon
           { command = "mako"; }
         ];

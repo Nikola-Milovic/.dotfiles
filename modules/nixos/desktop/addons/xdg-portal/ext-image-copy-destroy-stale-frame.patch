@@ -1,0 +1,27 @@
+From: Nikola Milovic <nikolamilovic2001@gmail.com>
+Subject: screencast/ext_image_copy: destroy a stale frame before creating a new one
+
+When the PipeWire consumer disconnects while an ext-image-copy-capture
+frame is still pending (a static screen never completes it) and a consumer
+connects again, ext_register_frame_cb() creates a second frame on the same
+session. wlroots answers with the duplicate_frame protocol error, which
+tears down the Wayland connection and makes xdg-desktop-portal-wlr exit,
+so the screencast node vanishes mid-session.
+
+Same change as upstream PR #380 (unmerged as of 2026-09-04), rebased onto
+0.8.2 + c613a8bc.
+---
+--- a/src/screencast/ext_image_copy.c
++++ b/src/screencast/ext_image_copy.c
+@@ -292,6 +292,11 @@ static void ext_register_frame_cb(struct xdpw_screencast_instance *cast) {
+ 			return;
+ 		}
+ 	}
++	if (cast->ext_session.frame) {
++		logprint(WARN, "ext: destroying stale frame before creating a new one");
++		ext_image_copy_capture_frame_v1_destroy(cast->ext_session.frame);
++		cast->ext_session.frame = NULL;
++	}
+ 	cast->ext_session.frame = ext_image_copy_capture_session_v1_create_frame(
+ 			cast->ext_session.capture_session);
+ 	ext_image_copy_capture_frame_v1_add_listener(cast->ext_session.frame,

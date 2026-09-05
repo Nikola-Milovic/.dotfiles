@@ -42,8 +42,8 @@ pkgs.writeShellApplication {
     Usage: backup-persist [OPTIONS]
 
     Create a selective snapshot of /persist. Files larger than 100 MB and known
-    cache, dependency, build, VM, media, and temporary paths are intentionally
-    excluded.
+    cache, dependency, build, VM, media, dataset, backup, and temporary paths are
+    intentionally excluded.
 
     Options:
       --dry-run, -n              Preview the backup without changing any files
@@ -288,18 +288,32 @@ pkgs.writeShellApplication {
     excludes=(
       # Caches
       ".cache"
+      "cache"
+      "Cache"
+      "Caches"
+      "Code Cache"
+      "GPUCache"
+      "ShaderCache"
+      "DawnCache"
       ".turbo"
       ".mypy_cache"
       ".pytest_cache"
+      ".ruff_cache"
+      ".eslintcache"
+      ".stylelintcache"
       "__pycache__"
       ".sass-cache"
       ".parcel-cache"
       ".webpack-cache"
+      ".vite"
+      ".angular"
+      ".nx"
       ".next"
       ".nuxt"
       ".svelte-kit"
       "zig-cache"
       ".zig-cache"
+      "/var/cache/"
 
       # Package managers / dependencies
       "node_modules"
@@ -311,6 +325,10 @@ pkgs.writeShellApplication {
       ".go"
       ".gradle"
       ".m2"
+      ".terraform"
+      ".terragrunt-cache"
+      ".dart_tool"
+      ".pub-cache"
       "vendor"
       ".bundle"
       "elm-stuff"
@@ -319,8 +337,12 @@ pkgs.writeShellApplication {
       "target"
       "dist"
       "build"
+      ".build"
+      ".output"
       ".stack-work"
       ".cabal"
+      "result"
+      "result-*"
 
       # Python
       ".venv"
@@ -336,10 +358,20 @@ pkgs.writeShellApplication {
       ".direnv"
       ".devenv"
       ".vagrant"
+      "/home/*/.claude/debug/"
+      "/home/*/.claude/telemetry/"
+      "/home/*/.claude/session-env/"
+      "/home/*/.claude/paste-cache/"
+      "/home/*/.claude/shell-snapshots/"
+      "/home/*/.codex/log/"
+      "/home/*/.codex/shell_snapshots/"
+      "/home/*/.codex/mcp-oauth-locks/"
+      "/home/*/.codex/thread-writer-locks/"
 
       # Docker / VMs
+      "/var/lib/docker/"
+      "/home/*/.local/share/docker/"
       "overlay2"
-      "docker/volumes*"
       "libvirt"
       "*.qcow2"
       "*.img"
@@ -348,12 +380,27 @@ pkgs.writeShellApplication {
       # Media (personal)
       "shows"
 
+      # Reproducible or already-backed-up bulk data
+      "datasets"
+      "backups"
+
       # Misc
       "*.log"
+      "*.tmp"
+      "*.swp"
+      "*.swo"
+      "*~"
+      ".DS_Store"
+      "Desktop.ini"
+      "Thumbs.db"
+      "._*"
       ".Trash"
+      ".Trash-*"
+      ".Trashes"
       "Trash"
       "tmp"
       ".tmp"
+      "lost+found"
       "__snapshots__"
     )
 

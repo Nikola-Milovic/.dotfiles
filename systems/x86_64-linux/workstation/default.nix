@@ -64,6 +64,7 @@ in
       calibre = enabled;
       nix-ld = enabled;
       mkcert = enabled;
+      rustdesk = enabled;
     };
 
     security = {
@@ -74,6 +75,9 @@ in
     desktop = {
       displaymanager.tuigreet = enabled;
       wms.sway = enabled;
+      # RustDesk (and any other unattended screencast client) must not be
+      # blocked by the on-screen output chooser.
+      addons.xdg-portal.screencastOutput = "DP-2";
     };
 
     services = {

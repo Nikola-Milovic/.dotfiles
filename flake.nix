@@ -8,6 +8,9 @@
 
     nixpkgs-zellij.url = "github:NixOS/nixpkgs/b6018f87da91d19d0ab4cf979885689b469cdd41";
 
+    # rustdesk 1.4.9; the `unstable` input is stale and nixos-26.05 ships 1.4.7. Consumed by overlays/rustdesk.
+    nixpkgs-rustdesk.url = "github:NixOS/nixpkgs/3ed67ec0a4d3c7ab4ae1f04f8ee8df07bfa506a2";
+
     unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
     disko.url = "github:nix-community/disko";
