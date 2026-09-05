@@ -89,6 +89,7 @@ nix fmt
 - [Pins and patches](docs/pins-and-patches.md): every version pin, overlay,
   and source patch that only works around an upstream bug, with its removal
   condition.
+- [RustDesk](docs/rustdesk.md): private relay and macOS/NixOS client setup.
 
 ## macOS Package Policy
 
