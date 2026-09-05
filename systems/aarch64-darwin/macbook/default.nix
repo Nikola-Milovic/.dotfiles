@@ -36,6 +36,7 @@ with lib.${namespace};
     apps = {
       terminals = enabled;
       raycast = enabled;
+      rustdesk = enabled;
     };
 
     system = {

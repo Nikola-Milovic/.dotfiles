@@ -11,6 +11,7 @@ with lib.${namespace};
     programming = enabled;
 
     programs = {
+      graphical.rustdesk = enabled;
       terminal = {
         ssh = enabled;
         git = enabled;
