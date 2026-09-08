@@ -18,6 +18,7 @@ in
   config = mkIf cfg.enable {
     ${namespace}.impermanence.directories = [ ".config/aseprite" ];
 
-    home.packages = [ pkgs.aseprite ];
+    # Aseprite also ships bsdunzip; prefer the standalone libarchive tools.
+    home.packages = [ (lib.lowPrio pkgs.aseprite) ];
   };
 }

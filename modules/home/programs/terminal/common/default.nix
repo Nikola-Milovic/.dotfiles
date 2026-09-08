@@ -42,7 +42,7 @@ in
         rsync
 
         zip
-        unzip
+        libarchive
 
         dig
         inetutils
@@ -52,6 +52,13 @@ in
 
         inputs.desloppify.packages.${system}.default
       ])
+      ++ [
+        # Aliases do not apply in scripts; keep `unzip` on PATH as bsdunzip.
+        (pkgs.runCommand "unzip" { } ''
+          mkdir -p $out/bin
+          ln -s ${lib.getExe' pkgs.libarchive "bsdunzip"} $out/bin/unzip
+        '')
+      ]
       ++ optionals pkgs.stdenv.isLinux [
         inputs.worktrunk.packages.${system}.worktrunk
       ];
@@ -73,6 +80,8 @@ in
 
     home.shellAliases = {
       # sed="sd" -- can't do this because sd is not compatible with sed's commands that Unix by default uses
+      # unzip="bsdtar" -- bsdtar is tar(1), not unzip(1). bsdunzip is the Info-ZIP-compatible CLI.
+      unzip = "bsdunzip";
       htop = "btm";
       ps = "procs";
       time = "hyperfine";
