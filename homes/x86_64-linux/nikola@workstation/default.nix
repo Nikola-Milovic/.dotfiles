@@ -24,6 +24,7 @@ with lib.${namespace};
     };
 
     programming = enabled;
+    gamedev = enabled;
 
     programs = {
       graphical = {
