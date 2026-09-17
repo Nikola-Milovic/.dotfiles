@@ -81,6 +81,7 @@ in
     };
 
     services = {
+      ups = enabled;
       ssh = enabled;
       tailscale = enabled;
       docker = enabled;
