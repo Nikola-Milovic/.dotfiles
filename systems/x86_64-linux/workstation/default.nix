@@ -83,7 +83,10 @@ in
     services = {
       ups = enabled;
       ssh = enabled;
-      tailscale = enabled;
+      tailscale = {
+        enable = true;
+        zellijWeb.enable = true;
+      };
       docker = enabled;
       networkmon = disabled;
       ollama = {
@@ -97,6 +100,7 @@ in
     user = {
       hashedPassword = "$6$lP/WAcHvSHwBHxMn$ou44X10FVP3kHaTrIBSpwZGA0jlf5YSLp2lha9fSeJcOLaw5lvWD9BuH3lyNs3qlASqfe/TVtDSkpj5PzpWJK1";
       fullName = "Nikola Milovic";
+      extraOptions.linger = true;
       extraGroups = [
         "wheel"
         "video"

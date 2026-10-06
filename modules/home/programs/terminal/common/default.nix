@@ -18,6 +18,11 @@ in
 {
   options.${namespace}.programs.terminal.common = with types; {
     enable = mkBoolOpt false "Enable common terminal cli's";
+
+    zellijWebServer = {
+      enable = mkBoolOpt false "Run the Zellij web server as an always-on user service";
+      port = mkOpt port 8082 "Local port used by the Zellij web server";
+    };
   };
 
   config = mkIf cfg.enable {
@@ -49,6 +54,7 @@ in
         lsof
 
         custom.codex-resets
+        custom.herdr
 
         inputs.desloppify.packages.${system}.default
       ])
@@ -74,8 +80,29 @@ in
       directories = [
         ".cache/tealdeer"
         ".local/share/atuin"
+        # Herdr server socket plus restorable workspace/tab/pane layout.
+        ".config/herdr"
+        ".local/share/zellij"
         ".local/share/zoxide"
       ];
+    };
+
+    systemd.user.services.zellij-web = mkIf (pkgs.stdenv.isLinux && cfg.zellijWebServer.enable) {
+      Unit = {
+        Description = "Zellij web server";
+        Documentation = "https://zellij.dev/documentation/web-client.html";
+        RequiresMountsFor = [ "${config.home.homeDirectory}/.local/share/zellij" ];
+      };
+
+      Service = {
+        Type = "simple";
+        ExecStart = "${lib.getExe config.programs.zellij.package} web --start --ip 127.0.0.1 --port ${toString cfg.zellijWebServer.port}";
+        Restart = "always";
+        RestartSec = 3;
+        UMask = "0077";
+      };
+
+      Install.WantedBy = [ "default.target" ];
     };
 
     home.shellAliases = {
@@ -138,8 +165,9 @@ in
         };
       };
 
-      # TODO: Return to `pkgs.zellij` after https://github.com/openai/codex/issues/33037
-      # is fixed. Zellij 0.44.3 can freeze the Codex TUI on focus gain, so pin 0.43.1.
+      # 0.45.1 via a dedicated pin. openai/codex#33037 (Codex freeze on focus gain)
+      # is fixed in Codex >= the 2026-07-27 release. Still open upstream:
+      # zellij-org/zellij#5365 (Codex input can stop after detach/reattach; PR #5375).
       zellij = {
         enable = true;
         package = zellijWithQuitHint;
@@ -173,5 +201,8 @@ in
       source = config.lib.file.mkOutOfStoreSymlink (./zellij);
       recursive = true;
     };
+
+    # Read-only store file: Herdr's settings UI cannot persist changes; edit here.
+    xdg.configFile."herdr/config.toml".source = ./herdr/config.toml;
   };
 }

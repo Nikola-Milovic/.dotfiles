@@ -55,7 +55,10 @@ with lib.${namespace};
         starship = enabled;
         devenv = enabled;
         bash = enabled;
-        common = enabled;
+        common = {
+          enable = true;
+          zellijWebServer.enable = true;
+        };
         vim = enabled;
         home-manager = enabled;
       };

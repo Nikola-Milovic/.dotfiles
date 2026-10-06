@@ -6,7 +6,8 @@
 
     nixpkgs-kernel-619.url = "github:NixOS/nixpkgs/107cba9eb4a8d8c9f8e9e61266d78d340867913a";
 
-    nixpkgs-zellij.url = "github:NixOS/nixpkgs/b6018f87da91d19d0ab4cf979885689b469cdd41";
+    # zellij 0.45.1 (nixos-unstable). Consumed by modules/home/programs/terminal/common.
+    nixpkgs-zellij.url = "github:NixOS/nixpkgs/494ce7fd23ff6a5dff39e1fb11e9b6f2ac74bf25";
 
     # rustdesk 1.4.9; the `unstable` input is stale and nixos-26.05 ships 1.4.7. Consumed by overlays/rustdesk.
     nixpkgs-rustdesk.url = "github:NixOS/nixpkgs/3ed67ec0a4d3c7ab4ae1f04f8ee8df07bfa506a2";

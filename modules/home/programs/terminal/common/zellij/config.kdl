@@ -124,6 +124,13 @@ keybinds clear-defaults=true {
         bind "Ctrl o" { SwitchToMode "Normal"; }
         bind "Ctrl s" { SwitchToMode "Scroll"; }
         bind "d" { Detach; }
+        bind "s" {
+            LaunchOrFocusPlugin "zellij:share" {
+                floating true
+                move_to_focused_tab true
+            }
+            SwitchToMode "Normal"
+        }
         bind "w" {
             LaunchOrFocusPlugin "session-manager" {
                 floating true
@@ -212,8 +219,8 @@ plugins {
     }
 }
 
-// Do not leave a detached session behind when its terminal is closed.
-on_force_close "quit"
+// Preserve agent work when a terminal or observer client closes unexpectedly.
+on_force_close "detach"
 
 //  Send a request for a simplified ui (without arrow fonts) to plugins
 //  Options:
@@ -247,6 +254,10 @@ on_force_close "quit"
 
 // Exited sessions must not be persisted for resurrection.
 session_serialization false
+
+// Allow sessions started from a terminal to be attached to from the web client.
+// Access is still protected by Zellij login tokens and the Tailscale tailnet.
+web_sharing "on"
 
 // Define color themes for Zellij
 // For more examples, see: https://github.com/zellij-org/zellij/tree/main/example/themes

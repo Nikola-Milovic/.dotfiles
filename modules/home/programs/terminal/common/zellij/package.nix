@@ -1,21 +1,23 @@
 { zellijPkgs }:
 let
-  zellijPackage = zellijPkgs.zellij;
+  # nixos-unstable's `zellij` is a wrapper; the build overrides the unwrapped binary.
+  zellijPackage = zellijPkgs.zellij-unwrapped;
   # Zellij embeds precompiled built-in plugins, so rebuild the status bar WASM
   # with the extra quit-prefix hint before building the host binary.
-  rustVersion = "1.91.1";
+  # Must match the release's rust-toolchain.toml channel.
+  rustVersion = "1.95.0";
   bootstrapRust =
     zellijPkgs.callPackage "${zellijPkgs.path}/pkgs/development/compilers/rust/bootstrap.nix"
       {
         version = rustVersion;
         hashes = {
-          x86_64-unknown-linux-gnu = "1c955c040dd087e4751d15588ddec288b4208bea16f8ec5046c164877e55fff7";
-          aarch64-apple-darwin = "f6727c9ab64a5b2a15623f29a023faf0c6a6aeb1347d102b88d595e5c1d9beae";
+          x86_64-unknown-linux-gnu = "a47ac940abd12399d59ad15c877e7113fa35f2b9ec7e6a8a045d4fd8b9741dea";
+          aarch64-apple-darwin = "ec23ad2e0e15a7397d2c3c232356149cc871b7df7f47e25c2acb1070157f5398";
         };
       };
   wasiStdArchive = zellijPkgs.fetchurl {
-    url = "https://static.rust-lang.org/dist/2025-11-10/rust-std-${rustVersion}-wasm32-wasip1.tar.xz";
-    hash = "sha256-cO6Ag3OpIQrEnSCLDNGfgxL0Dtwlb4QBjz1CKZk07SY=";
+    url = "https://static.rust-lang.org/dist/2026-04-16/rust-std-${rustVersion}-wasm32-wasip1.tar.xz";
+    hash = "sha256-huW22Yx1ILucOtT4y7vxS+ryMLDwa0N9s5jjxPfa5D4=";
   };
   wasiStd =
     zellijPkgs.runCommand "rust-std-wasm32-wasip1-${rustVersion}"

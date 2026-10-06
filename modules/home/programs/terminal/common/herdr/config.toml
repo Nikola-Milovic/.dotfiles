@@ -1,0 +1,23 @@
+# herdr configuration, installed read-only by home-manager from ~/.dotfiles.
+# Full reference: `herdr config default` / https://herdr.dev
+
+# Notification setup was skipped deliberately; the orchestrator polls state.
+onboarding = false
+
+[theme]
+name = "catppuccin"
+
+[terminal]
+new_cwd = "follow"
+
+[update]
+# Nix pins the binary; `herdr update` would not survive a rebuild.
+version_check = false
+# Agent-detection rules ship separately from the binary and track Claude/Codex
+# UI changes. Keep enabled; disable to freeze detection behavior.
+manifest_check = true
+
+[worktrees]
+# Fallback only. Pass `--path PROJECT/BRANCH` (the worktrunk layout) when
+# creating worktrees; the default ~/.herdr/worktrees is not persisted.
+directory = "~/files/work/.herdr-worktrees"
