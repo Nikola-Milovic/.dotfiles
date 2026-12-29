@@ -26,7 +26,7 @@ in
       ssh-to-age
     ];
 
-    custom.impermanence.directories = lib.mkIf pkgs.stdenv.isLinux [ ".config/sops" ];
+    custom.impermanence.directories = lib.mkIf pkgs.stdenv.hostPlatform.isLinux [ ".config/sops" ];
 
     sops = {
       inherit (cfg) defaultSopsFile;
@@ -46,7 +46,7 @@ in
           path = sshSecretPath "personal";
         };
       }
-      // lib.optionalAttrs pkgs.stdenv.isDarwin {
+      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
         "ssh/laptop/private" = {
           path = sshSecretPath "laptop";
         };

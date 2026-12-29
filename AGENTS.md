@@ -4,7 +4,7 @@ Guidance for Codex when working in this repository.
 
 ## Mandatory Rules
 
-- Before changing Nix, Home Manager, or nix-darwin configuration, verify option and package names against current upstream docs or local evaluated options. This repo currently tracks `25.11`, so use 25.11 option/package references unless the flake inputs say otherwise.
+- Before changing Nix, Home Manager, or nix-darwin configuration, verify option and package names against current upstream docs or local evaluated options. This repo currently tracks `26.11`, so use 26.11 option/package references unless the flake inputs say otherwise.
 - Prefer official or primary sources for Nix behavior: NixOS options/package search, Home Manager options, nix-darwin options, upstream module source, or the package's own repository/docs.
 - Keep changes scoped. Do not refactor modules, rename hosts, or move package ownership unless the user asked for it.
 - Never disable impermanence on NixOS.

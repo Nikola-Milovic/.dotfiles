@@ -1,6 +1,6 @@
 { zellijPkgs }:
 let
-  # nixos-unstable's `zellij` is a wrapper; the build overrides the unwrapped binary.
+  # nixpkgs' `zellij` is a wrapper; the build overrides the unwrapped binary.
   zellijPackage = zellijPkgs.zellij-unwrapped;
   # Zellij embeds precompiled built-in plugins, so rebuild the status bar WASM
   # with the extra quit-prefix hint before building the host binary.
@@ -40,26 +40,26 @@ let
     cargo = bootstrapRust.cargo;
     rustc = zellijPkgs.wrapRustc rustcWithWasiUnwrapped;
   };
-  statusBar = statusBarRustPlatform.buildRustPackage {
-    pname = "zellij-status-bar";
+  barsPlugin = statusBarRustPlatform.buildRustPackage {
+    pname = "zellij-bars";
     inherit (zellijPackage) version src cargoDeps;
     patches = [ ./show-session-quit-hint.patch ];
     buildPhase = ''
       runHook preBuild
-      cargo build --offline --release --package status-bar --target wasm32-wasip1
+      cargo build --offline --release --package bars --target wasm32-wasip1
       runHook postBuild
     '';
     doCheck = false;
     installPhase = ''
       runHook preInstall
       mkdir -p "$out"
-      cp target/wasm32-wasip1/release/status-bar.wasm "$out/"
+      cp target/wasm32-wasip1/release/bars.wasm "$out/"
       runHook postInstall
     '';
   };
 in
 zellijPackage.overrideAttrs (oldAttrs: {
   postPatch = (oldAttrs.postPatch or "") + ''
-    cp ${statusBar}/status-bar.wasm zellij-utils/assets/plugins/status-bar.wasm
+    cp ${barsPlugin}/bars.wasm zellij-utils/assets/plugins/bars.wasm
   '';
 })

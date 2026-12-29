@@ -22,7 +22,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    ${namespace}.impermanence.files = lib.mkIf pkgs.stdenv.isLinux [
+    ${namespace}.impermanence.files = lib.mkIf pkgs.stdenv.hostPlatform.isLinux [
       ".ssh/known_hosts"
       ".ssh/known_hosts.old"
     ];
@@ -47,7 +47,7 @@ in
             PreferredAuthentications = "publickey";
           };
         })
-        (lib.mkIf (config.${namespace}.security.sops.enable && pkgs.stdenv.isDarwin) {
+        (lib.mkIf (config.${namespace}.security.sops.enable && pkgs.stdenv.hostPlatform.isDarwin) {
           "workstation" = {
             HostName = "workstation.tail469983.ts.net";
             User = "nikola";
@@ -60,7 +60,7 @@ in
       ];
     };
 
-    programs.bash.initExtra = lib.mkIf pkgs.stdenv.isDarwin ''
+    programs.bash.initExtra = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin ''
       __custom_reset_terminal_input_modes() {
         printf '\033[?9l\033[?1000l\033[?1001l\033[?1002l\033[?1003l\033[?1005l\033[?1006l\033[?1015l\033[?1004l\033[?2004l'
       }

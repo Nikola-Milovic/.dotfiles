@@ -34,6 +34,7 @@ in
       [
         pulsemixer
         pavucontrol
+        pipewire.jack
       ]
       ++ cfg.extra-packages;
 
@@ -52,7 +53,6 @@ in
       enable = true;
       alsa.enable = true;
       audio.enable = true;
-      jack.enable = true;
       pulse.enable = true;
       wireplumber.enable = true;
       wireplumber.extraConfig = {

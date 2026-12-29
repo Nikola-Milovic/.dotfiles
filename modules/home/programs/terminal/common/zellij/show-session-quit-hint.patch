@@ -1,22 +1,22 @@
---- a/default-plugins/status-bar/src/one_line_ui.rs
-+++ b/default-plugins/status-bar/src/one_line_ui.rs
-@@ -1786,6 +1786,8 @@
+--- a/default-plugins/bars/src/status_bar/one_line_ui.rs
++++ b/default-plugins/bars/src/status_bar/one_line_ui.rs
+@@ -1664,6 +1664,8 @@
+             action_key(&km, &[A::SearchToggleOption{option: SOpt::Wrap}])),
+         (s("Whole words"), s("Whole"),
+             action_key(&km, &[A::SearchToggleOption{option: SOpt::WholeWord}])),
++    ]} else if mi.mode == IM::Prompt { vec![
++        (s("Quit"), s("Quit"), action_key(&km, &[Action::Quit])),
+     ]} else if mi.mode == IM::Session {
+         let hints = crate::status_bar::session_hints::session_hints();
+         let toggle_keys = crate::status_bar::session_hints::first_action_keys(&km, &A::ToggleSession);
+--- a/default-plugins/bars/src/status_bar/second_line.rs
++++ b/default-plugins/bars/src/status_bar/second_line.rs
+@@ -229,6 +229,8 @@
              action_key(&km, &[A::SearchToggleOption{option: SOpt::Wrap}])),
          (s("Whole words"), s("Whole"),
              action_key(&km, &[A::SearchToggleOption{option: SOpt::WholeWord}])),
 +    ]} else if mi.mode == IM::Prompt { vec![
 +        (s("Quit"), s("Quit"), action_key(&km, &[Action::Quit])),
      ]} else if mi.mode == IM::Session { vec![
-         (s("Detach"), s("Detach"), action_key(&km, &[Action::Detach])),
-         (s("Session Manager"), s("Manager"), session_manager_key(&km)),
---- a/default-plugins/status-bar/src/second_line.rs
-+++ b/default-plugins/status-bar/src/second_line.rs
-@@ -252,6 +252,8 @@
-             action_key(&km, &[A::SearchToggleOption{option: SOpt::Wrap}])),
-         (s("Whole words"), s("Whole"),
-             action_key(&km, &[A::SearchToggleOption{option: SOpt::WholeWord}])),
-+    ]} else if mi.mode == IM::Prompt { vec![
-+        (s("Quit"), s("Quit"), action_key(&km, &[Action::Quit])),
-     ]} else if mi.mode == IM::Session { vec![
-         (s("Detach"), s("Detach"), action_key(&km, &[Action::Detach])),
-         (s("Session Manager"), s("Manager"), action_key(&km, &[A::LaunchOrFocusPlugin{plugin: Default::default(), should_float: true, move_to_focused_tab: true, should_open_in_place: false, close_replaced_pane: false, skip_cache: false, tab_id: None}, TO_NORMAL])), // not entirely accurate
+         (s("Next item"), s("Next"), action_key(&km, &[A::GoToNextAttention, TO_NORMAL])),
+         (s("Inbox"), s("Inbox"), action_key(&km, &[A::ToggleSessionCard, TO_NORMAL])),

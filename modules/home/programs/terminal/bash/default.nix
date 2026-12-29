@@ -24,7 +24,7 @@ in
       enable = true;
       enableCompletion = true;
 
-      initExtra = mkIf pkgs.stdenv.isDarwin ''
+      initExtra = mkIf pkgs.stdenv.hostPlatform.isDarwin ''
         if [ -d /Applications/Ghostty.app/Contents/Resources/terminfo ]; then
           export TERMINFO_DIRS="/Applications/Ghostty.app/Contents/Resources/terminfo:$TERMINFO_DIRS"
         fi
@@ -38,17 +38,17 @@ in
       sessionVariables = {
         PAGER = "less";
         LESS = "-R";
-        LESSOPEN = "| ${pkgs.sourceHighlight}/bin/src-hilite-lesspipe.sh %s";
+        LESSOPEN = "| ${pkgs.source-highlight}/bin/src-hilite-lesspipe.sh %s";
         VITEST_MAX_WORKERS = "8";
       };
     };
 
     home.packages = with pkgs; [
-      sourceHighlight
+      source-highlight
     ];
 
     home.file."Library/Application Support/com.mitchellh.ghostty/config.ghostty" =
-      mkIf pkgs.stdenv.isDarwin
+      mkIf pkgs.stdenv.hostPlatform.isDarwin
         {
           force = true;
           text = ''

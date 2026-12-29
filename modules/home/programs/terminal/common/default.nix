@@ -12,8 +12,7 @@ with lib;
 with lib.${namespace};
 let
   cfg = config.${namespace}.programs.terminal.common;
-  zellijPkgs = inputs.nixpkgs-zellij.legacyPackages.${system};
-  zellijWithQuitHint = import ./zellij/package.nix { inherit zellijPkgs; };
+  zellijWithQuitHint = import ./zellij/package.nix { zellijPkgs = pkgs; };
 in
 {
   options.${namespace}.programs.terminal.common = with types; {
@@ -54,7 +53,6 @@ in
         lsof
 
         custom.codex-resets
-        custom.herdr
 
         inputs.desloppify.packages.${system}.default
       ])
@@ -65,7 +63,7 @@ in
           ln -s ${lib.getExe' pkgs.libarchive "bsdunzip"} $out/bin/unzip
         '')
       ]
-      ++ optionals pkgs.stdenv.isLinux [
+      ++ optionals pkgs.stdenv.hostPlatform.isLinux [
         inputs.worktrunk.packages.${system}.worktrunk
       ];
 
@@ -75,35 +73,35 @@ in
     # https://github.com/nix-community/nix-index-database
     programs.nix-index.enable = false;
 
-    ${namespace}.impermanence = mkIf pkgs.stdenv.isLinux {
+    ${namespace}.impermanence = mkIf pkgs.stdenv.hostPlatform.isLinux {
       files = [ ".config/pet/snippet.toml" ];
       directories = [
         ".cache/tealdeer"
         ".local/share/atuin"
-        # Herdr server socket plus restorable workspace/tab/pane layout.
-        ".config/herdr"
         ".local/share/zellij"
         ".local/share/zoxide"
       ];
     };
 
-    systemd.user.services.zellij-web = mkIf (pkgs.stdenv.isLinux && cfg.zellijWebServer.enable) {
-      Unit = {
-        Description = "Zellij web server";
-        Documentation = "https://zellij.dev/documentation/web-client.html";
-        RequiresMountsFor = [ "${config.home.homeDirectory}/.local/share/zellij" ];
-      };
+    systemd.user.services.zellij-web =
+      mkIf (pkgs.stdenv.hostPlatform.isLinux && cfg.zellijWebServer.enable)
+        {
+          Unit = {
+            Description = "Zellij web server";
+            Documentation = "https://zellij.dev/documentation/web-client.html";
+            RequiresMountsFor = [ "${config.home.homeDirectory}/.local/share/zellij" ];
+          };
 
-      Service = {
-        Type = "simple";
-        ExecStart = "${lib.getExe config.programs.zellij.package} web --start --ip 127.0.0.1 --port ${toString cfg.zellijWebServer.port}";
-        Restart = "always";
-        RestartSec = 3;
-        UMask = "0077";
-      };
+          Service = {
+            Type = "simple";
+            ExecStart = "${lib.getExe config.programs.zellij.package} web --start --ip 127.0.0.1 --port ${toString cfg.zellijWebServer.port}";
+            Restart = "always";
+            RestartSec = 3;
+            UMask = "0077";
+          };
 
-      Install.WantedBy = [ "default.target" ];
-    };
+          Install.WantedBy = [ "default.target" ];
+        };
 
     home.shellAliases = {
       # sed="sd" -- can't do this because sd is not compatible with sed's commands that Unix by default uses
@@ -145,7 +143,11 @@ in
       fd = enabled;
       bat = enabled;
       ripgrep = enabled;
-      fzf = enabled;
+      fzf = {
+        enable = true;
+        # Yield Ctrl-R to Atuin.
+        historyWidget.command = "";
+      };
       jq = enabled;
 
       tmux = {
@@ -165,9 +167,8 @@ in
         };
       };
 
-      # 0.45.1 via a dedicated pin. openai/codex#33037 (Codex freeze on focus gain)
-      # is fixed in Codex >= the 2026-07-27 release. Still open upstream:
-      # zellij-org/zellij#5365 (Codex input can stop after detach/reattach; PR #5375).
+      # 0.46.0 from nixos-26.11 with custom status-bar quit hint.
+      # Still open upstream: zellij-org/zellij#5365 (Codex input can stop after detach/reattach; PR #5375).
       zellij = {
         enable = true;
         package = zellijWithQuitHint;
@@ -201,8 +202,5 @@ in
       source = config.lib.file.mkOutOfStoreSymlink (./zellij);
       recursive = true;
     };
-
-    # Read-only store file: Herdr's settings UI cannot persist changes; edit here.
-    xdg.configFile."herdr/config.toml".source = ./herdr/config.toml;
   };
 }

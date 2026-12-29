@@ -20,9 +20,9 @@ in
 
     security.polkit = {
       enable = true;
-      debug = lib.mkDefault true;
+      extraArgs = lib.mkDefault [ "--log-level=notice" ];
 
-      extraConfig = lib.mkIf config.security.polkit.debug ''
+      extraConfig = ''
         	/* Log authorization checks. */
         	polkit.addRule(function(action, subject) {
         		polkit.log("user " +  subject.user + " is attempting action " + action.id + " from PID " + subject.pid + " command " + action.lookup("command"));

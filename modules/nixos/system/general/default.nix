@@ -24,7 +24,6 @@ in
   };
 
   config = {
-    boot.initrd.systemd.enable = true;
     boot.initrd.systemd.emergencyAccess = true;
     boot.initrd.supportedFilesystems = mkIf config.${namespace}.system.disko.btrfs.enable (mkForce [
       "btrfs"

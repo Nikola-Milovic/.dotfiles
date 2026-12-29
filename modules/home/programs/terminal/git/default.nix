@@ -45,7 +45,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    ${namespace}.impermanence = mkIf pkgs.stdenv.isLinux {
+    ${namespace}.impermanence = mkIf pkgs.stdenv.hostPlatform.isLinux {
       files = [ ".local/state/lazygit/state.yml" ];
     };
 

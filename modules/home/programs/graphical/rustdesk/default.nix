@@ -12,7 +12,7 @@ let
   server = "rustdesk-prod.tail469983.ts.net";
   publicKey = "9DFUNlWkOhsqaKw4iptm97LLCUsjpEV33S22j2BMIwo=";
   rustdeskBinary =
-    if pkgs.stdenv.isDarwin then
+    if pkgs.stdenv.hostPlatform.isDarwin then
       "/Applications/RustDesk.app/Contents/MacOS/RustDesk"
     else
       "${pkgs.rustdesk}/bin/rustdesk";
@@ -43,8 +43,8 @@ in
 
   config = lib.mkIf cfg.enable {
 
-    custom.impermanence.directories = lib.mkIf pkgs.stdenv.isLinux [ ".config/rustdesk" ];
+    custom.impermanence.directories = lib.mkIf pkgs.stdenv.hostPlatform.isLinux [ ".config/rustdesk" ];
     # Darwin installs the app through custom.apps.rustdesk (Homebrew).
-    home.packages = lib.optionals pkgs.stdenv.isLinux [ pkgs.rustdesk ] ++ [ configure ];
+    home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.rustdesk ] ++ [ configure ];
   };
 }

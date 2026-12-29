@@ -15,11 +15,6 @@ in
 {
   imports = [ ./hardware-configuration.nix ];
 
-  # Temporary pin for shutdown regression: Linux 7.0.x reaches systemd poweroff
-  # but leaves the machine physically powered on, while 6.19.10 powers off cleanly.
-  boot.kernelPackages =
-    inputs.nixpkgs-kernel-619.legacyPackages.${pkgs.stdenv.hostPlatform.system}.linuxPackages_6_19;
-
   # Keep Sway, xdg-desktop-portal-wlr, and capture clients on the GPU driving
   # the monitor. Otherwise wlroots renders on the iGPU and screen capture
   # crosses GPUs, producing black or corrupted DMA-BUF frames.

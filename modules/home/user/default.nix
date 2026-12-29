@@ -19,7 +19,7 @@ let
   home-directory =
     if cfg.name == null then
       null
-    else if pkgs.stdenv.isDarwin then
+    else if pkgs.stdenv.hostPlatform.isDarwin then
       "/Users/${cfg.name}"
     else
       "/home/${cfg.name}";
@@ -53,7 +53,7 @@ in
           }
         ];
 
-        xdg = mkIf pkgs.stdenv.isLinux {
+        xdg = mkIf pkgs.stdenv.hostPlatform.isLinux {
           enable = true;
           userDirs =
             let
@@ -75,7 +75,7 @@ in
 
         home = {
           file =
-            lib.optionalAttrs pkgs.stdenv.isLinux {
+            lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
               "documents/.keep".text = "";
               "downloads/.keep".text = "";
               "files/.keep".text = "";

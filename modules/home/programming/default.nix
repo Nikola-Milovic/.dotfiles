@@ -26,7 +26,7 @@ in
       "$HOME/.local/bin"
       "$HOME/.cargo/bin"
     ];
-    ${namespace}.impermanence = mkIf pkgs.stdenv.isLinux {
+    ${namespace}.impermanence = mkIf pkgs.stdenv.hostPlatform.isLinux {
       directories = [
         ".config/hcloud"
         ".config/claude"
