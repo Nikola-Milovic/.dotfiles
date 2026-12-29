@@ -1,5 +1,4 @@
 {
-  options,
   config,
   lib,
   pkgs,
@@ -7,16 +6,16 @@
   ...
 }:
 let
-  inherit (lib) mkEnableOption types mkIf;
+  inherit (lib) mkEnableOption mkIf;
   cfg = config.${namespace}.desktop.filemanagers.nemo;
 in
 {
-  options.${namespace}.desktop.filemanagers.nemo = with types; {
+  options.${namespace}.desktop.filemanagers.nemo = {
     enable = mkEnableOption "Nemo file manager";
   };
 
   config = mkIf cfg.enable {
-    custom.desktop.wms.sway.filemanager = pkgs.nemo;
-    home.packages = with pkgs; [ nemo ];
+    ${namespace}.desktop.wms.sway.filemanager = pkgs.nemo;
+    home.packages = [ pkgs.nemo ];
   };
 }

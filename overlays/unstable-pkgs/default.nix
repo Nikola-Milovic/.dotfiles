@@ -6,13 +6,6 @@ final: prev: {
     ollama-cuda
     ollama-rocm
     ollama-vulkan
-    vimPlugins
-    wl-gammarelay-rs
-    obsidian
     tailscale
-    wt
     ;
-
-  # Expose unstable Rust toolchain for packages requiring newer Rust versions
-  unstableRustPlatform = channels.unstable.rustPlatform;
 }

@@ -6,7 +6,7 @@
   ...
 }:
 let
-  inherit (lib) mkEnableOption;
+  inherit (lib) mkDefault mkEnableOption mkIf;
 
   cfg = config.${namespace}.security.polkit;
 in
@@ -15,23 +15,39 @@ in
     enable = mkEnableOption "polkit";
   };
 
-  config = lib.mkIf cfg.enable {
+  config = mkIf cfg.enable {
     environment.systemPackages = with pkgs; [ polkit_gnome ];
 
     security.polkit = {
       enable = true;
-      extraArgs = lib.mkDefault [ "--log-level=notice" ];
+      extraArgs = mkDefault [ "--log-level=notice" ];
 
       extraConfig = ''
-        	/* Log authorization checks. */
-        	polkit.addRule(function(action, subject) {
-        		polkit.log("user " +  subject.user + " is attempting action " + action.id + " from PID " + subject.pid + " command " + action.lookup("command"));
-        	});
-
-        /* TODO: temporary solution, need more finegraned permissions */
+        /* Log authorization checks. */
         polkit.addRule(function(action, subject) {
-        		if (subject.local) return "yes";
-        	});
+          polkit.log("user " + subject.user + " is attempting action " + action.id + " from PID " + subject.pid);
+        });
+
+        /* Allow active local wheel users to manage power state without prompting. */
+        polkit.addRule(function(action, subject) {
+          if (
+            subject.isInGroup("wheel")
+            && subject.local
+            && subject.active
+            && [
+              "org.freedesktop.login1.reboot",
+              "org.freedesktop.login1.reboot-multiple-sessions",
+              "org.freedesktop.login1.power-off",
+              "org.freedesktop.login1.power-off-multiple-sessions",
+              "org.freedesktop.login1.suspend",
+              "org.freedesktop.login1.suspend-multiple-sessions",
+              "org.freedesktop.login1.hibernate",
+              "org.freedesktop.login1.hibernate-multiple-sessions",
+            ].indexOf(action.id) !== -1
+          ) {
+            return polkit.Result.YES;
+          }
+        });
       '';
     };
 

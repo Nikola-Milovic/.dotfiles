@@ -1,5 +1,4 @@
 {
-  options,
   config,
   lib,
   pkgs,
@@ -8,7 +7,6 @@
 }:
 let
   inherit (lib)
-    mkEnableOption
     types
     mkIf
     mkForce
@@ -76,11 +74,6 @@ in
 
     time.timeZone = "Europe/Belgrade";
 
-    nix.settings.experimental-features = [
-      "nix-command"
-      "flakes"
-    ];
-
     environment.systemPackages = with pkgs; [
       nixfmt
       wget
@@ -97,10 +90,12 @@ in
     };
 
     nix.settings = {
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
       cores = cfg.cores;
       max-jobs = if cfg.maxJobs > 0 then cfg.maxJobs else "auto";
     };
-
-    services.xserver.displayManager.lightdm.enable = mkForce false;
   };
 }

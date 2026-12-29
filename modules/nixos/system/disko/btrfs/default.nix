@@ -7,14 +7,15 @@
   namespace,
   ...
 }:
-with lib;
-with lib.${namespace};
 let
+  inherit (lib) mkEnableOption mkIf types;
+  inherit (lib.${namespace}) mkOpt;
+
   cfg = config.${namespace}.system.disko.btrfs;
 in
 {
   options.${namespace}.system.disko.btrfs = with types; {
-    enable = mkEnableOption "BTFRS Filesystem";
+    enable = mkEnableOption "BTRFS Filesystem";
     device = mkOpt str "" "Which device to target";
     swapSize = mkOpt str "" "The size of the swap";
   };

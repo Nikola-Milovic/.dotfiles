@@ -24,7 +24,6 @@ in
         input = {
           rawMouse = "yes";
           mouseSens = 6;
-          # escapeKey = "";
         };
 
         spice = {
@@ -38,7 +37,5 @@ in
         };
       };
     };
-
-    # home.packages = with pkgs; [ obs-studio-plugins.looking-glass-obs ];
   };
 }

@@ -6,32 +6,25 @@
   ...
 }:
 let
-  inherit (lib) mkIf;
+  inherit (lib) mkEnableOption mkIf;
 
   cfg = config.${namespace}.hardware.opengl;
 in
 {
   options.${namespace}.hardware.opengl = {
-    enable = lib.mkEnableOption "support for opengl";
+    enable = mkEnableOption "support for opengl";
   };
 
   config = mkIf cfg.enable {
     environment.systemPackages = with pkgs; [
       libva-utils
-      vdpauinfo
+      mesa-demos
+      vulkan-tools
     ];
 
     hardware.graphics = {
       enable = true;
       enable32Bit = true;
-
-      extraPackages = with pkgs; [
-        libva-vdpau-driver
-        libvdpau-va-gl
-        libva
-        libvdpau
-        libdrm
-      ];
     };
   };
 }

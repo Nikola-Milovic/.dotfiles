@@ -1,6 +1,6 @@
 {
   config,
-  osConfig,
+  osConfig ? { },
   lib,
   namespace,
   pkgs,
@@ -10,6 +10,7 @@
 let
   inherit (lib)
     mkIf
+    mkMerge
     getExe
     getExe'
     mkOptionDefault
@@ -134,66 +135,64 @@ in
           Escape = "mode \"default\"";
         };
       };
-      keybindings =
-        with lib;
-        mkMerge [
-          {
-            "${modifier}+Shift+v" = "mode \"${volume-mode}\"";
-            "${modifier}+Ctrl+s" = "mode \"${gamma-mode}\"";
-          }
-          {
-            # Application shortcuts
-            "${modifier}+Ctrl+b" = "exec ${brave}";
-            "${modifier}+Ctrl+m" = "exec ${chrome}";
-            "${modifier}+Ctrl+v" = "exec ${filemanager}";
-            "${modifier}+Ctrl+a" = "exec ${obsidian} --disable-gpu";
-            "${modifier}+t" = "exec ${term}";
-            "${modifier}+d" = "exec ${cfg.launcherCmd}";
+      keybindings = mkMerge [
+        {
+          "${modifier}+Shift+v" = "mode \"${volume-mode}\"";
+          "${modifier}+Ctrl+s" = "mode \"${gamma-mode}\"";
+        }
+        {
+          # Application shortcuts
+          "${modifier}+Ctrl+b" = "exec ${brave}";
+          "${modifier}+Ctrl+m" = "exec ${chrome}";
+          "${modifier}+Ctrl+v" = "exec ${filemanager}";
+          "${modifier}+Ctrl+a" = "exec ${obsidian} --disable-gpu";
+          "${modifier}+t" = "exec ${term}";
+          "${modifier}+d" = "exec ${cfg.launcherCmd}";
 
-            # Window management
-            "${modifier}+Ctrl+q" = "kill";
-            "${modifier}+Shift+space" = "floating toggle";
-            "${modifier}+f" = "fullscreen toggle";
-            "${modifier}+z" = "split h";
-            "${modifier}+v" = "split v";
-            "${modifier}+a" = "focus parent";
+          # Window management
+          "${modifier}+Ctrl+q" = "kill";
+          "${modifier}+Shift+space" = "floating toggle";
+          "${modifier}+f" = "fullscreen toggle";
+          "${modifier}+z" = "split h";
+          "${modifier}+v" = "split v";
+          "${modifier}+a" = "focus parent";
 
-            "${modifier}+p" = "exec ${grim} -g \"$(${slurp})\" - | ${wl-copy} --type image/png";
+          "${modifier}+p" = "exec ${grim} -g \"$(${slurp})\" - | ${wl-copy} --type image/png";
 
-            # Focus movement
-            "${modifier}+Ctrl+h" = "focus left";
-            "${modifier}+Ctrl+j" = "focus down";
-            "${modifier}+Ctrl+k" = "focus up";
-            "${modifier}+Ctrl+l" = "focus right";
+          # Focus movement
+          "${modifier}+Ctrl+h" = "focus left";
+          "${modifier}+Ctrl+j" = "focus down";
+          "${modifier}+Ctrl+k" = "focus up";
+          "${modifier}+Ctrl+l" = "focus right";
 
-            # Layouts
-            "${modifier}+s" = "layout stacking";
-            "${modifier}+w" = "layout tabbed";
-            "${modifier}+e" = "layout toggle split";
+          # Layouts
+          "${modifier}+s" = "layout stacking";
+          "${modifier}+w" = "layout tabbed";
+          "${modifier}+e" = "layout toggle split";
 
-            # Configuration reloads
-            "${modifier}+Shift+c" = "reload";
-            "${modifier}+Shift+r" = "restart";
+          # Configuration reloads
+          "${modifier}+Shift+c" = "reload";
+          "${modifier}+Shift+r" = "restart";
 
-            # Exit Sway
-            "${modifier}+Shift+e" = ''
-              exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway?'
-            '';
+          # Exit Sway
+          "${modifier}+Shift+e" = ''
+            exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway?'
+          '';
 
-            "${modifier}+Pause" = "${wlogout}";
+          "${modifier}+Pause" = "${wlogout}";
 
-            # Move workspace between monitors
-            "${modifier}+Ctrl+greater" = "move workspace to output right";
-            "${modifier}+Ctrl+less" = "move workspace to output left";
+          # Move workspace between monitors
+          "${modifier}+Ctrl+greater" = "move workspace to output right";
+          "${modifier}+Ctrl+less" = "move workspace to output left";
 
-            # Workspace back and forth
-            "${modifier}+${sym "backtick"}" = "workspace back_and_forth";
-          }
-          workspaceFocusBindings
-          workspaceMoveBindings
-          # Voice dictation (whisp-away)
-          whispAwayKeybindings
-        ];
+          # Workspace back and forth
+          "${modifier}+${sym "backtick"}" = "workspace back_and_forth";
+        }
+        workspaceFocusBindings
+        workspaceMoveBindings
+        # Voice dictation (whisp-away)
+        whispAwayKeybindings
+      ];
     };
   };
 }

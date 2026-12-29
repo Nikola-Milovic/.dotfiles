@@ -1,18 +1,16 @@
 {
-  options,
-  pkgs,
   config,
   namespace,
   lib,
   ...
 }:
 let
-  inherit (lib) types mkIf mkEnableOption;
+  inherit (lib) mkIf mkEnableOption;
   cfg = config.${namespace}.services.syncthing;
   homeDir = ".local/state/syncthing";
 in
 {
-  options.${namespace}.services.syncthing = with types; {
+  options.${namespace}.services.syncthing = {
     enable = mkEnableOption "syncthing";
   };
 

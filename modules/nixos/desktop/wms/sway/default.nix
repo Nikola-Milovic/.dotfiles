@@ -1,12 +1,11 @@
 {
   config,
   lib,
-  pkgs,
   namespace,
   ...
 }:
 let
-  inherit (lib) mkIf getExe mkEnableOption;
+  inherit (lib) mkIf mkEnableOption;
   inherit (lib.${namespace}) enabled;
 
   cfg = config.${namespace}.desktop.wms.sway;
@@ -25,9 +24,6 @@ in
     # configured at the NixOS level.
     security.pam.services.swaylock = { };
 
-    # programs.sway = enabled;
-
-    # services.xserver = enabled;
     services.libinput = enabled;
   };
 }

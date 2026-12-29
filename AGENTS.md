@@ -34,7 +34,7 @@ The NixOS root filesystem is wiped on every boot. Only explicitly persisted stat
 - Use nix-darwin-managed Homebrew for GUI apps, casks, and macOS app bundles. If Homebrew bootstrap ownership is needed, use a nix-homebrew-backed Darwin module rather than imperative setup.
 - Do not install Dock/Applications GUI apps from nixpkgs `.app` bundles unless there is a specific reason. Rebuilds can leave Dock entries pointing at stale store paths, which show as missing question marks and need repinning.
 - Add macOS GUI apps under `modules/darwin/apps/*`, not under generic Home Manager package lists.
-- `worktrunk` is intentionally split: Linux gets the upstream Nix flake package, macOS gets the Homebrew formula.
+- `worktrunk` is intentionally split: Linux gets `pkgs.worktrunk` from nixpkgs, macOS gets the Homebrew formula.
 
 ## Common Commands
 

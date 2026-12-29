@@ -1,5 +1,4 @@
 {
-  options,
   config,
   pkgs,
   namespace,
@@ -7,11 +6,11 @@
   ...
 }:
 let
-  inherit (lib) types mkEnableOption mkIf;
+  inherit (lib) mkEnableOption mkIf;
   cfg = config.${namespace}.programs.terminal.starship;
 in
 {
-  options.${namespace}.programs.terminal.starship = with types; {
+  options.${namespace}.programs.terminal.starship = {
     enable = mkEnableOption "starship";
   };
 

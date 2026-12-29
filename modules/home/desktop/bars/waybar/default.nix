@@ -1,9 +1,7 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
-  system,
   namespace,
   ...
 }:
@@ -27,7 +25,7 @@ let
 
   custom-modules = import ./modules/custom-modules.nix { inherit config lib pkgs; };
   default-modules = import ./modules/default-modules.nix { inherit lib pkgs; };
-  group-modules = import ./modules/group-modules.nix { inherit lib namespace; };
+  group-modules = import ./modules/group-modules.nix;
   sway-modules = import ./modules/sway-modules.nix { inherit config lib; };
 
   commonAttributes = {
@@ -51,15 +49,12 @@ let
 
   fullSizeModules = {
     modules-right = [
-      # "custom/separator-right"
       "group/stats"
       "custom/separator-right"
       "group/tidbits"
       "group/tray"
       "group/gamma"
       "custom/separator-right"
-    ]
-    ++ [
       "custom/weather"
       "clock"
     ];
@@ -67,13 +62,8 @@ let
 
   condensedModules = {
     modules-right = [
-      # "group/tray-drawer"
       "group/stats-drawer"
       "custom/separator-right"
-      # "group/control-center"
-    ]
-    ++ [
-      # "custom/weather"
       "clock"
     ];
   };
@@ -106,11 +96,11 @@ in
     enable = mkEnableOption "waybar";
     debug = mkBoolOpt false "Whether to enable debug mode.";
     fullSizeOutputs =
-      mkOpt (types.listOf types.str) "Which outputs to use the full size waybar on."
-        [ ];
+      mkOpt (types.listOf types.str) [ ]
+        "Which outputs to use the full size waybar on.";
     condensedOutputs =
-      mkOpt (types.listOf types.str) "Which outputs to use the smaller size waybar on."
-        [ ];
+      mkOpt (types.listOf types.str) [ ]
+        "Which outputs to use the smaller size waybar on.";
   };
 
   config = mkIf cfg.enable {

@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   namespace,
   ...
 }:
@@ -17,9 +16,5 @@ in
 
   config = mkIf cfg.enable {
     services.gnome.gnome-keyring.enable = true;
-    environment.systemPackages = with pkgs; [
-      libgnome-keyring
-      gnome-keyring
-    ];
   };
 }

@@ -7,13 +7,13 @@
   ...
 }:
 let
-  inherit (lib) mkIf types;
-  inherit (lib.${namespace}) mkBoolOpt mkOpt;
+  inherit (lib) mkIf;
+  inherit (lib.${namespace}) mkBoolOpt;
   cfg = config.${namespace}.programming;
   osProgrammingEnabled = lib.attrByPath [ namespace "programming" "enable" ] false osConfig;
 in
 {
-  options.${namespace}.programming = with types; {
+  options.${namespace}.programming = {
     enable = mkBoolOpt osProgrammingEnabled "R U PROGRAMMING?";
   };
 

@@ -6,20 +6,20 @@
 }:
 let
   inherit (lib.${namespace}) mkOpt;
-  inherit (lib) mkEnableOption;
+  inherit (lib) mkEnableOption mkIf;
 
   cfg = config.${namespace}.security.sops;
 in
 {
   options.${namespace}.security.sops = with lib.types; {
     enable = mkEnableOption "SOPS";
-    defaultSopsFile = mkOpt path null "Default sops file.";
+    defaultSopsFile = mkOpt (nullOr path) null "Default sops file.";
     sshKeyPaths = mkOpt (listOf path) [ "/etc/ssh/ssh_host_ed25519_key" ] "SSH Key paths to use.";
   };
 
-  config = lib.mkIf cfg.enable {
+  config = mkIf cfg.enable {
     sops = {
-      inherit (cfg) defaultSopsFile;
+      defaultSopsFile = mkIf (cfg.defaultSopsFile != null) cfg.defaultSopsFile;
 
       age = {
         inherit (cfg) sshKeyPaths;

@@ -7,12 +7,10 @@
 let
   inherit (lib)
     mkIf
-    optionalString
-    mkMerge
     mkEnableOption
     types
     ;
-  inherit (lib.${namespace}) mkBoolOpt mkOpt;
+  inherit (lib.${namespace}) mkOpt;
   cfg = config.${namespace}.system.impermanence;
 in
 {

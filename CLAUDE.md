@@ -1,79 +1,50 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for Claude Code when working in this repository. See [AGENTS.md](AGENTS.md) for the full, canonical repository guide (keep this file in sync with it).
 
-## MANDATORY RULES
+## Mandatory Rules
 
-**DO NOT MAKE ANY CHANGES without googling first. Every change has to be confirmed that it's actually correct.**
-
-Before making any Nix configuration changes, you MUST search:
-- **NixOS options**: https://search.nixos.org/options?channel=25.05&from=0&size=50&sort=relevance&type=packages&query=[your-search]
-- **Home Manager options**: https://home-manager-options.extranix.com/?query=[your-search]&release=release-25.05
-- **NixOS Wiki**: For additional context and examples
-
-If you cannot find the information needed, tell the user to google for you and paste the results.
+- Before changing Nix, Home Manager, or nix-darwin configuration, verify option and package names against current upstream docs or local evaluated options. This repo tracks `26.11`, so use `26.11` option/package references unless `flake.nix` says otherwise.
+- Prefer official or primary sources: NixOS options/package search, Home Manager options, nix-darwin options, upstream module source, or the package's own repository/docs.
+- Keep changes scoped. Do not refactor modules, rename hosts, or move package ownership unless explicitly requested.
+- Never disable impermanence on NixOS.
+- Preserve the `custom` namespace for all repo-defined modules and options.
+- Main branch is `master`. Do not revert user changes unless explicitly asked.
 
 ## Repository Overview
 
-This is a NixOS configuration repository using flakes and the Snowfall Lib framework. It implements an impermanence setup where the root filesystem is wiped on every boot, with only `/nix`, `/boot`, and `/persist` being retained.
+Personal Snowfall Lib flake managing:
 
-## Common Development Commands
+- NixOS hosts (`workstation`, `vm`) with Home Manager and impermanence
+- Apple Silicon MacBook (`macbook`) with nix-darwin, Home Manager, and Homebrew-managed GUI apps
+- Shared terminal, development, theme, and app modules under `custom.*`
+- SOPS/age secrets under `secrets/` (configured in `.sops.yaml`, accessed via `config.sops.secrets.<name>`)
 
-### System Rebuilding
-- `nh os switch` - Rebuild and switch to new NixOS configuration
-- `nh os boot` - Rebuild and set as boot configuration  
-- `nh os test` - Test configuration without switching
+## Package Policy
 
-### Development Environments
-- `nix develop .#nix` - Enter Nix development shell (includes nixfmt-rfc-style, nixd, sops)
-- `nix develop .#go` - Enter Go development shell
-- `nix develop .#lua` - Enter Lua development shell
+- **Linux / NixOS**: use nixpkgs, flake inputs, overlays, or local packages; keep persistent app state declared through impermanence modules.
+- **macOS / Darwin**: use nixpkgs/Home Manager for CLI tools and shell integrations; use nix-darwin-managed Homebrew (`modules/darwin/apps/*`, bootstrapped via `nix-homebrew`) for GUI apps and casks rather than nixpkgs `.app` bundles.
+- `worktrunk` is intentionally split: Linux uses `pkgs.worktrunk` from nixpkgs, macOS uses the Homebrew formula.
 
-### Code Formatting
-- `nix fmt` - Format all Nix files using nixfmt-rfc-style
+## Common Commands
 
-### Custom Packages
-- `nix run .#backup` - Backup /persist directory to ~/backup/backups/linux/
-- `nix run .#monitor-control` - Control monitor brightness/contrast
-- `nix run .#gammastep-helper` - Adjust screen temperature
-- `nix run .#waybar-vpn-status` - Check VPN status
+Use `just` recipes as the main entry points:
 
-## Architecture
+```sh
+just switch          # Darwin: Home Manager then sudo darwin-rebuild; Linux: sudo nixos-rebuild
+just hm-switch       # standalone Home Manager profile
+just darwin-switch   # sudo darwin-rebuild for macbook
+just nixos-switch    # sudo nixos-rebuild for workstation
+```
 
-### Module System
-The repository uses Snowfall Lib with a custom namespace. All modules are prefixed with `custom.`:
-- `modules/nixos/` - System-level NixOS modules
-- `modules/home/` - Home-manager modules  
-- `modules/shared/` - Shared modules between home and system
-- `systems/` - Host-specific configurations (workstation, vm)
-- `homes/` - User@host specific home configurations
+Development shells, formatting, and custom packages:
 
-### Impermanence
-**Critical**: The system uses impermanence - changes outside `/persist` are lost on reboot.
-- Persistent data lives in `/persist/` and is bind-mounted to expected locations
-- User data persists at `/persist/home/nikola/`
-- To persist new files/directories, add them to:
-  - System: `modules/nixos/system/impermanence/default.nix`
-  - User: `modules/home/impermanence/default.nix`
-  - Application-specific: In the relevant module
+```sh
+nix develop .#nix    # nixfmt, nixd, sops
+nix develop .#go
+nix develop .#lua
+nix fmt              # format Nix files via nixfmt-tree
+nix run .#backup     # snapshot /persist before risky changes
+```
 
-### Secret Management
-Uses SOPS with age encryption:
-- Secrets are in `secrets/` directory
-- Configuration in `.sops.yaml`
-- Access secrets in Nix with `config.sops.secrets.<name>`
-
-## Important Notes
-
-1. **Never disable impermanence** - The system is designed around this feature
-2. **All custom modules use the `custom` namespace** - e.g., `custom.programs.terminal.common`
-3. **Test changes with `nh os test`** before switching
-4. **Backup /persist before major changes** using `nix run .#backup`
-5. **BTRFS subvolumes**: root (ephemeral), nix, persist, log, swap
-6. **Main branch is `master`**, not `main`
-
-## Hardware Context
-- AMD Ryzen 9 9950X with 64GB RAM
-- AMD GPU (ROCm support configured)
-- Kinesis Advantage 2 keyboard with custom Dvorak layout
-- Sway/Wayland desktop environment
+See [AGENTS.md](AGENTS.md) for architecture layout, impermanence paths, Darwin notes, and hardware context.

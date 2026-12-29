@@ -32,8 +32,6 @@ in
       };
     };
 
-    boot.kernelParams = [ "btusb" ];
-
     services.blueman = enabled;
   };
 }

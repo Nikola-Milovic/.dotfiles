@@ -1,20 +1,18 @@
 {
-  options,
-  inputs,
-  system,
   pkgs,
   config,
   namespace,
   lib,
   ...
 }:
-with lib;
-with lib.${namespace};
 let
+  inherit (lib) mkIf;
+  inherit (lib.${namespace}) mkBoolOpt;
+
   cfg = config.${namespace}.programs.graphical.cursor;
 in
 {
-  options.${namespace}.programs.graphical.cursor = with types; {
+  options.${namespace}.programs.graphical.cursor = {
     enable = mkBoolOpt false "Enable cursor";
   };
 
@@ -23,13 +21,11 @@ in
       ".cursor"
       ".config/Cursor"
     ];
-    home.packages = [ pkgs.appimage-run ];
-    programs.bash = {
-      shellAliases = {
-        c = "clear";
-        cursor = "appimage-run ~/files/cursor-latest.AppImage";
-      };
-    };
 
+    home.packages = [ pkgs.appimage-run ];
+
+    programs.bash.shellAliases = {
+      cursor = "appimage-run ~/files/cursor-latest.AppImage";
+    };
   };
 }

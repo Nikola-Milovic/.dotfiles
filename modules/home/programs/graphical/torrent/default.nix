@@ -6,7 +6,7 @@
   ...
 }:
 let
-  inherit (lib) mkEnableOption;
+  inherit (lib) mkEnableOption mkIf;
 
   cfg = config.${namespace}.programs.graphical.torrent;
 in
@@ -15,7 +15,7 @@ in
     enable = mkEnableOption "transmission torrent client";
   };
 
-  config = lib.mkIf cfg.enable {
+  config = mkIf cfg.enable {
     home.packages = [
       pkgs.transmission_4-gtk
     ];

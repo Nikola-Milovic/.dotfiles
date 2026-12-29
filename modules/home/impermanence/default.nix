@@ -29,8 +29,7 @@ in
     if hasHomePersistence then
       mkIf cfg.enable {
         home.persistence."/persist" = {
-          directories = [ ] ++ cfg.directories;
-          files = [ ] ++ cfg.files;
+          inherit (cfg) directories files;
         };
       }
     else

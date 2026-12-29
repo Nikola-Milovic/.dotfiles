@@ -1,7 +1,6 @@
 {
   pkgs,
   lib,
-  stdenv,
 }:
 
 pkgs.writeShellApplication {
@@ -16,21 +15,17 @@ pkgs.writeShellApplication {
     description = "Helper script to set brightness and temperature using wl-gammarelay and busctl";
     mainProgram = "gammastep-helper";
     license = licenses.mit;
-    maintainers = with maintainers; [ ];
+    maintainers = [ ];
     platforms = platforms.linux;
   };
 
-  checkPhase = "";
-
   text = ''
-    #!/usr/bin/env bash
-
     # Default values
     BRIGHTNESS=""
     TEMPERATURE=""
 
     # Helper to display usage
-    function usage {
+    usage() {
       echo "Usage: $0 [-b <brightness>] [-t <temperature>]"
       echo ""
       echo "Options:"

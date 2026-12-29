@@ -1,18 +1,16 @@
 {
-  options,
   config,
   lib,
   pkgs,
   namespace,
   ...
 }:
-with lib.${namespace};
 let
-  inherit (lib) mkEnableOption mkIf types;
+  inherit (lib) mkEnableOption mkIf;
   cfg = config.${namespace}.desktop.addons.gammastep;
 in
 {
-  options.${namespace}.desktop.addons.gammastep = with types; {
+  options.${namespace}.desktop.addons.gammastep = {
     enable = mkEnableOption "gammastep";
   };
 

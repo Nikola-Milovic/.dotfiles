@@ -10,7 +10,7 @@ let
 in
 {
   options.${namespace}.hardware.opentablet = {
-    enable = lib.mkEnableOption "support for opentablet";
+    enable = mkEnableOption "support for opentablet";
   };
 
   config = mkIf cfg.enable {

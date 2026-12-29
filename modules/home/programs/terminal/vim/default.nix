@@ -1,5 +1,4 @@
 {
-  options,
   pkgs,
   config,
   namespace,
@@ -12,7 +11,7 @@ let
   cfg = config.${namespace}.programs.terminal.vim;
 in
 {
-  options.${namespace}.programs.terminal.vim = with types; {
+  options.${namespace}.programs.terminal.vim = {
     enable = mkBoolOpt false "Enable vim";
   };
 

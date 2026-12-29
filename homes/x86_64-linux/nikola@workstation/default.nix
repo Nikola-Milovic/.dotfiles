@@ -1,9 +1,6 @@
 {
-  inputs,
-  outputs,
   pkgs,
   config,
-  system,
   namespace,
   lib,
   ...

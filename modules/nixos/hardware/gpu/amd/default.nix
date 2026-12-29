@@ -6,15 +6,15 @@
   ...
 }:
 let
-  inherit (lib) mkIf;
+  inherit (lib) mkEnableOption mkIf;
 
   cfg = config.${namespace}.hardware.gpu.amd;
 in
 {
   options.${namespace}.hardware.gpu.amd = {
-    enable = lib.mkEnableOption "support for amdgpu";
-    enableRocmSupport = lib.mkEnableOption "support for rocm";
-    enableNvtop = lib.mkEnableOption "install nvtop for amd";
+    enable = mkEnableOption "support for amdgpu";
+    enableRocmSupport = mkEnableOption "support for rocm";
+    enableNvtop = mkEnableOption "install nvtop for amd";
   };
 
   config = mkIf cfg.enable {
@@ -29,40 +29,19 @@ in
         nvtopPackages.amd
       ];
 
-    boot.initrd.kernelModules = [ "amdgpu" ];
-
-    environment.variables = {
-      # VAAPI and VDPAU config for accelerated video.
-      # See https://wiki.archlinux.org/index.php/Hardware_video_acceleration
-      "VDPAU_DRIVER" = "radeonsi";
-      "LIBVA_DRIVER_NAME" = "radeonsi";
-    };
-
-    # enables OpenCL support (RADV is now the default Vulkan driver)
+    # Enables amdgpu in stage 1 and OpenCL via ROCm (RADV is the default Vulkan driver).
     hardware = {
       amdgpu = {
         initrd.enable = true;
         opencl.enable = true;
       };
 
-      graphics = {
-        extraPackages = with pkgs; [
-          # mesa
-          mesa
-
-          # vulkan
-          vulkan-tools
-          vulkan-loader
-          vulkan-validation-layers
-          vulkan-extension-layer
-        ];
-      };
+      graphics.extraPackages = with pkgs; [
+        vulkan-validation-layers
+        vulkan-extension-layer
+      ];
     };
 
     nixpkgs.config.rocmSupport = cfg.enableRocmSupport;
-
-    services.xserver.videoDrivers = lib.mkDefault [
-      "modesetting"
-    ];
   };
 }

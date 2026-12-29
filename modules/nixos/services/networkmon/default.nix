@@ -12,7 +12,6 @@ let
     mkOption
     types
     ;
-  inherit (lib.${namespace}) mkOpt;
   cfg = config.${namespace}.services.networkmon;
 in
 {

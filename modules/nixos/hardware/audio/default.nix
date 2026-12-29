@@ -12,20 +12,16 @@ let
     mkForce
     mkEnableOption
     ;
-  inherit (lib.${namespace}) mkBoolOpt mkOpt;
+  inherit (lib.${namespace}) mkOpt;
 
   cfg = config.${namespace}.hardware.audio;
 in
 {
   options.${namespace}.hardware.audio = with types; {
     enable = mkEnableOption "Audio";
-    alsa-monitor = mkOpt attrs { } "Alsa configuration.";
     extra-packages = mkOpt (listOf package) [
-      # FIXME: broken nixpkgs
       pkgs.easyeffects
     ] "Additional packages to install.";
-    modules = mkOpt (listOf attrs) [ ] "Audio modules to pass to Pipewire as `context.modules`.";
-    nodes = mkOpt (listOf attrs) [ ] "Audio nodes to pass to Pipewire as `context.objects`.";
   };
 
   config = mkIf cfg.enable {
@@ -56,18 +52,19 @@ in
       pulse.enable = true;
       wireplumber.enable = true;
       wireplumber.extraConfig = {
-        "set-default-audio-device" = {
+        "10-default-audio-device" = {
           "monitor.alsa.rules" = [
             {
               matches = [
                 {
-                  "device.name" = "alsa_card.pci-0000_7b_00.6";
+                  "media.class" = "Audio/Sink";
+                  "node.description" = "~Ryzen HD Audio Controller.*";
                 }
               ];
               actions = {
                 update-props = {
-                  "priority.driver" = 1000;
-                  "priority.session" = 1000;
+                  "priority.driver" = 1500;
+                  "priority.session" = 1500;
                 };
               };
             }

@@ -1,18 +1,16 @@
 {
-  options,
   config,
-  pkgs,
   lib,
   namespace,
   ...
 }:
-with lib;
-with lib.${namespace};
 let
+  inherit (lib) mkEnableOption mkIf;
+
   cfg = config.${namespace}.hardware.i2c;
 in
 {
-  options.${namespace}.hardware.i2c = with types; {
+  options.${namespace}.hardware.i2c = {
     enable = mkEnableOption "i2c";
   };
 

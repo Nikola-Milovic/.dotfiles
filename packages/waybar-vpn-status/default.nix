@@ -1,23 +1,24 @@
 {
   pkgs,
-  stdenv,
   lib,
 }:
 
 pkgs.writeShellApplication {
   name = "waybar-vpn-status";
 
-  runtimeInputs = [ pkgs.networkmanager ];
+  runtimeInputs = with pkgs; [
+    gawk
+    gnugrep
+    networkmanager
+  ];
 
-  meta = with pkgs.lib; {
+  meta = with lib; {
     description = "Script to return JSON formatted VPN and Tunnel status";
     mainProgram = "waybar-vpn-status";
     license = licenses.mit;
-    maintainers = with maintainers; [ ];
+    maintainers = [ ];
     platforms = platforms.linux;
   };
-
-  checkPhase = "";
 
   text = ''
     # Check for active WARP connection

@@ -1,20 +1,24 @@
 {
-  options,
   config,
-  pkgs,
   lib,
   namespace,
   ...
 }:
-with lib;
-with lib.${namespace};
 let
+  inherit (lib)
+    mkEnableOption
+    mkForce
+    mkIf
+    types
+    ;
+  inherit (lib.${namespace}) mkOpt;
+
   cfg = config.${namespace}.hardware.networking;
 in
 {
-  options.${namespace}.hardware.networking = with types; {
+  options.${namespace}.hardware.networking = {
     enable = mkEnableOption "Networking";
-    hosts = mkOpt attrs { } (mdDoc "An attribute set to merge with `networking.hosts`");
+    hosts = mkOpt types.attrs { } "An attribute set to merge with `networking.hosts`";
   };
 
   config = mkIf cfg.enable {
@@ -27,15 +31,14 @@ in
         enable = true;
         # Avoid strict rpfilter drops on tunneled traffic (e.g. tailscale0 + docker bridges).
         checkReversePath = "loose";
+        # Local network interface used for mobile development to connect to the host machine
+        trustedInterfaces = [
+          "enp119s0"
+          "tailscale0"
+          "docker0"
+          "br-+"
+        ];
       };
-
-      # Local network interface used for mobile development to connect to the host machine
-      firewall.trustedInterfaces = [
-        "enp119s0"
-        "tailscale0"
-        "docker0"
-        "br-+"
-      ];
 
       nameservers = mkForce [
         "1.1.1.1"
@@ -43,14 +46,13 @@ in
         "8.8.8.8"
       ];
 
-      hosts = {
+      hosts = cfg.hosts // {
         "127.0.0.1" = [
           "local.test"
           "host.docker.internal"
         ]
         ++ (cfg.hosts."127.0.0.1" or [ ]);
-      }
-      // cfg.hosts;
+      };
 
       networkmanager = {
         enable = true;
@@ -65,9 +67,5 @@ in
         };
       };
     };
-
-    # Fixes an issue that normally causes nixos-rebuild to fail.
-    # https://github.com/NixOS/nixpkgs/issues/180175
-    # systemd.services.NetworkManager-wait-online.enable = true;
   };
 }

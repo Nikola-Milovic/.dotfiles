@@ -1,5 +1,4 @@
 {
-  options,
   pkgs,
   inputs,
   system,
@@ -36,10 +35,6 @@ in
         just
         eza
         procs
-
-        # disk size analyzers, I prefer ncdu
-        # dust
-        # dua
         ncdu
 
         sqlite
@@ -64,14 +59,8 @@ in
         '')
       ]
       ++ optionals pkgs.stdenv.hostPlatform.isLinux [
-        inputs.worktrunk.packages.${system}.worktrunk
+        pkgs.worktrunk
       ];
-
-    # TODO: add superfile instead of yazi
-    #https://superfile.netlify.app/list/theme-list/
-
-    # https://github.com/nix-community/nix-index-database
-    programs.nix-index.enable = false;
 
     ${namespace}.impermanence = mkIf pkgs.stdenv.hostPlatform.isLinux {
       files = [ ".config/pet/snippet.toml" ];
@@ -104,8 +93,6 @@ in
         };
 
     home.shellAliases = {
-      # sed="sd" -- can't do this because sd is not compatible with sed's commands that Unix by default uses
-      # unzip="bsdtar" -- bsdtar is tar(1), not unzip(1). bsdunzip is the Info-ZIP-compatible CLI.
       unzip = "bsdunzip";
       htop = "btm";
       ps = "procs";
@@ -115,13 +102,10 @@ in
       c = "clear";
       cat = "bat";
       ls = "eza";
-      # find = "fd";
-      # grep = "rg";
       top = "btm";
 
       diskusage = "ncdu /";
 
-      # tmux = "zellij";
       zj = "zellij";
     };
 
@@ -155,10 +139,7 @@ in
         shell = "${pkgs.bash}/bin/bash";
       };
 
-      # maybe add pet snippets to a gist
-      pet = {
-        enable = true;
-      };
+      pet = enabled;
 
       tealdeer = {
         enable = true;
@@ -176,19 +157,6 @@ in
       zoxide = {
         enable = true;
         enableBashIntegration = true;
-      };
-
-      yazi = {
-        enable = true;
-        enableBashIntegration = true;
-        shellWrapperName = "yy";
-        settings = {
-          manager = {
-            sort_by = "extension";
-            show_hidden = true;
-            show_symlink = true;
-          };
-        };
       };
 
       atuin = {

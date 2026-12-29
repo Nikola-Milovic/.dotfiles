@@ -12,7 +12,6 @@ let
     mkIf
     mkEnableOption
     ;
-  inherit (lib.${namespace}) mkBoolOpt;
 
   cfg = config.${namespace}.desktop.addons.wlogout;
 
@@ -139,7 +138,7 @@ in
 
           #suspend {
             background-image: image(
-              url("/${config.programs.wlogout.package}/share/wlogout/icons/suspend.png"),
+              url("${config.programs.wlogout.package}/share/wlogout/icons/suspend.png"),
               url("/usr/local/share/wlogout/icons/suspend.png")
             );
             color: #8aadf4;
@@ -147,7 +146,7 @@ in
 
           #hibernate {
             background-image: image(
-              url("/${config.programs.wlogout.package}/share/wlogout/icons/hibernate.png"),
+              url("${config.programs.wlogout.package}/share/wlogout/icons/hibernate.png"),
               url("/usr/local/share/wlogout/icons/hibernate.png")
             );
             color: #8aadf4;
@@ -155,7 +154,7 @@ in
 
           #shutdown {
             background-image: image(
-              url("/${config.programs.wlogout.package}/share/wlogout/icons/shutdown.png"),
+              url("${config.programs.wlogout.package}/share/wlogout/icons/shutdown.png"),
               url("/usr/local/share/wlogout/icons/shutdown.png")
             );
             color: #8aadf4;
@@ -163,7 +162,7 @@ in
 
           #reboot {
             background-image: image(
-              url("/${config.programs.wlogout.package}/share/wlogout/icons/reboot.png"),
+              url("${config.programs.wlogout.package}/share/wlogout/icons/reboot.png"),
               url("/usr/local/share/wlogout/icons/reboot.png")
             );
             color: #8aadf4;

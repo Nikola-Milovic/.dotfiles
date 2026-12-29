@@ -6,7 +6,7 @@
   ...
 }:
 let
-  inherit (lib) mkEnableOption;
+  inherit (lib) mkEnableOption mkIf;
 
   cfg = config.${namespace}.programs.graphical.rustdesk;
   server = "rustdesk-prod.tail469983.ts.net";
@@ -41,9 +41,10 @@ in
     enable = mkEnableOption "rustdesk";
   };
 
-  config = lib.mkIf cfg.enable {
-
-    custom.impermanence.directories = lib.mkIf pkgs.stdenv.hostPlatform.isLinux [ ".config/rustdesk" ];
+  config = mkIf cfg.enable {
+    ${namespace}.impermanence.directories = mkIf pkgs.stdenv.hostPlatform.isLinux [
+      ".config/rustdesk"
+    ];
     # Darwin installs the app through custom.apps.rustdesk (Homebrew).
     home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.rustdesk ] ++ [ configure ];
   };

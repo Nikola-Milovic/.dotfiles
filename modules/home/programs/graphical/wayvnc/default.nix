@@ -6,26 +6,32 @@
   ...
 }:
 let
-  inherit (lib) getExe mkEnableOption;
+  inherit (lib)
+    getExe
+    mkEnableOption
+    mkIf
+    mkOption
+    types
+    ;
 
   cfg = config.${namespace}.programs.graphical.wayvnc;
 in
 {
   options.${namespace}.programs.graphical.wayvnc = {
     enable = mkEnableOption "wayvnc";
-    address = lib.mkOption {
-      type = lib.types.str;
+    address = mkOption {
+      type = types.str;
       default = "localhost:5900";
       description = "Address and port on which WayVNC listens.";
     };
-    output = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
+    output = mkOption {
+      type = types.nullOr types.str;
       default = null;
       description = "Sway output captured by WayVNC, or the first output when unset.";
     };
   };
 
-  config = lib.mkIf cfg.enable {
+  config = mkIf cfg.enable {
     home.packages = [ pkgs.wayvnc ];
 
     systemd.user.services.wayvnc = {

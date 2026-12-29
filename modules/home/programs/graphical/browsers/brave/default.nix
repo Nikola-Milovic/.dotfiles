@@ -1,5 +1,4 @@
 {
-  options,
   pkgs,
   config,
   namespace,
@@ -7,11 +6,11 @@
   ...
 }:
 let
-  inherit (lib) mkEnableOption mkIf types;
+  inherit (lib) mkEnableOption mkIf;
   cfg = config.${namespace}.programs.graphical.browsers.brave;
 in
 {
-  options.${namespace}.programs.graphical.browsers.brave = with types; {
+  options.${namespace}.programs.graphical.browsers.brave = {
     enable = mkEnableOption "brave browser";
   };
 
@@ -21,17 +20,6 @@ in
     programs.chromium = {
       enable = true;
       package = pkgs.brave;
-      extensions = [
-        # "eimadpbcbfnmbkopoojfekhnkhdbieeh" # dark mode
-        # "nngceckbapebfimnlniiiahkandclblb" # bitwarden
-        # "niloccemoadcdkdjlinkgdfekeahmflj" # pocket
-        # "bjcnpgekponkjpincbcoflgkdomldlnl" # block site
-        # "dbepggeogbaibhgnhhndojpepiihcmeb" # vimium
-        # "edacconmaakjimmfgnblocblbcdcpbko" # session buddy
-        # "aapbdbdomjkkjkaonfhkkikfgjllcleb" # translate
-        # "pobhoodpcipjmedfenaigbeloiidbflp" # minimal twitter
-        # "hlepfoohegkhhmjieoechaddaejaokhf" # refined github
-      ];
     };
   };
 }

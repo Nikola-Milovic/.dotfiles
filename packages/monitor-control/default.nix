@@ -1,19 +1,23 @@
-{ pkgs, stdenv }:
+{
+  pkgs,
+  lib,
+}:
 
 pkgs.writeShellApplication {
   name = "monitor-control";
 
-  runtimeInputs = [ pkgs.ddcutil ];
+  runtimeInputs = with pkgs; [
+    ddcutil
+    gnugrep
+  ];
 
-  meta = with pkgs.lib; {
+  meta = with lib; {
     description = "Script to set brightness and contrast for monitors using ddcutil";
     mainProgram = "monitor-control";
     license = licenses.mit;
-    maintainers = with maintainers; [ ];
+    maintainers = [ ];
     platforms = platforms.linux;
   };
-
-  checkPhase = "";
 
   text = ''
     usage() {
@@ -70,7 +74,7 @@ pkgs.writeShellApplication {
 
     # If no monitors specified, detect all
     if [[ "''${#monitor_ids[@]}" -eq 0 ]]; then
-      monitor_ids=($(ddcutil detect | grep -oP '(?<=Display )\d+'))
+      mapfile -t monitor_ids < <(ddcutil detect | grep -oP '(?<=Display )\d+')
       if [[ "''${#monitor_ids[@]}" -eq 0 ]]; then
         echo "Error: No monitors detected."
         exit 1

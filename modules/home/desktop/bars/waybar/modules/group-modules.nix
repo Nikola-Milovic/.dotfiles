@@ -1,9 +1,4 @@
 {
-  lib,
-  namespace,
-  ...
-}:
-{
   "group/audio" = {
     orientation = "horizontal";
     drawer = {
@@ -51,7 +46,6 @@
   "group/gamma" = {
     orientation = "horizontal";
     modules = [
-      # "custom/wl-gammarelay-gamma"
       "custom/wl-gammarelay-brightness"
       "custom/wl-gammarelay-temperature"
     ];

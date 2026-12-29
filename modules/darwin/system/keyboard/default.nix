@@ -67,7 +67,7 @@ in
       };
     };
 
-    launchd.user.agents.keyboard-mapping = mkIf cfg.enable {
+    launchd.user.agents.keyboard-mapping = {
       serviceConfig = {
         ProgramArguments = [ "${applyKeyboardMapping}" ];
         RunAtLoad = true;

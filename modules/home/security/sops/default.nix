@@ -7,7 +7,7 @@
 }:
 let
   inherit (lib) mkIf types mkEnableOption;
-  inherit (lib.${namespace}) mkBoolOpt mkOpt;
+  inherit (lib.${namespace}) mkOpt;
 
   cfg = config.${namespace}.security.sops;
   sshSecretPath = name: "${config.${namespace}.user.home}/.config/sops/ssh/${name}";
@@ -26,7 +26,7 @@ in
       ssh-to-age
     ];
 
-    custom.impermanence.directories = lib.mkIf pkgs.stdenv.hostPlatform.isLinux [ ".config/sops" ];
+    ${namespace}.impermanence.directories = mkIf pkgs.stdenv.hostPlatform.isLinux [ ".config/sops" ];
 
     sops = {
       inherit (cfg) defaultSopsFile;
@@ -35,7 +35,7 @@ in
       age = {
         generateKey = true;
         keyFile = "${config.${namespace}.user.home}/.config/sops/age/keys.txt";
-        sshKeyPaths = [ ] ++ cfg.sshKeyPaths;
+        inherit (cfg) sshKeyPaths;
       };
 
       secrets = {

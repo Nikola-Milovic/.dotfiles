@@ -1,5 +1,4 @@
 {
-  options,
   config,
   lib,
   pkgs,
@@ -9,14 +8,13 @@
 let
   inherit (lib)
     mkEnableOption
-    types
     mkIf
     getExe
     ;
   cfg = config.${namespace}.desktop.addons.wofi;
 in
 {
-  options.${namespace}.desktop.addons.wofi = with types; {
+  options.${namespace}.desktop.addons.wofi = {
     enable = mkEnableOption "Wofi launcher";
   };
 
@@ -26,14 +24,10 @@ in
       wofi-emoji
     ];
 
-    custom.desktop.wms.sway = {
+    ${namespace}.desktop.wms.sway = {
       launcherCmd = "${getExe pkgs.wofi} --show drun --prompt search";
     };
 
-    # config -> .config/wofi/config
-    # css -> .config/wofi/style.css
-    # colors -> $XDG_CACHE_HOME/wal/colors
-    # custom.home.configFile."foot/foot.ini".source = ./foot.ini;
     xdg.configFile."wofi/config".source = ./config;
     xdg.configFile."wofi/style.css".source = ./style.css;
   };

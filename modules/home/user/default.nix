@@ -12,7 +12,7 @@ let
     mkDefault
     mkMerge
     ;
-  inherit (lib.${namespace}) mkOpt enabled;
+  inherit (lib.${namespace}) mkOpt;
 
   cfg = config.${namespace}.user;
 
@@ -40,62 +40,57 @@ in
       home.stateVersion = mkDefault cfg.stateVersion;
     }
 
-    (mkIf cfg.enable (mkMerge [
-      {
-        assertions = [
+    (mkIf cfg.enable {
+      assertions = [
+        {
+          assertion = cfg.name != null;
+          message = "${namespace}.user.name must be set";
+        }
+        {
+          assertion = cfg.home != null;
+          message = "${namespace}.user.home must be set";
+        }
+      ];
+
+      xdg = mkIf pkgs.stdenv.hostPlatform.isLinux {
+        enable = true;
+        userDirs =
+          let
+            appendToHomeDir = path: "${cfg.home}/${path}";
+          in
           {
-            assertion = cfg.name != null;
-            message = "${namespace}.user.name must be set";
+            enable = true;
+            setSessionVariables = true;
+            desktop = appendToHomeDir "desktop";
+            documents = appendToHomeDir "documents";
+            download = appendToHomeDir "downloads";
+            music = appendToHomeDir "music";
+            pictures = appendToHomeDir "pictures";
+            publicShare = appendToHomeDir "public";
+            templates = appendToHomeDir "templates";
+            videos = appendToHomeDir "videos";
+          };
+      };
+
+      home = {
+        file =
+          lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+            "documents/.keep".text = "";
+            "downloads/.keep".text = "";
+            "files/.keep".text = "";
+            "music/.keep".text = "";
+            "pictures/.keep".text = "";
+            "videos/.keep".text = "";
           }
-          {
-            assertion = cfg.home != null;
-            message = "${namespace}.user.home must be set";
-          }
-        ];
+          // lib.optionalAttrs (cfg.icon != null) {
+            ".face".source = cfg.icon;
+            ".face.icon".source = cfg.icon;
+            "pictures/${cfg.icon.fileName or (builtins.baseNameOf cfg.icon)}".source = cfg.icon;
+          };
 
-        xdg = mkIf pkgs.stdenv.hostPlatform.isLinux {
-          enable = true;
-          userDirs =
-            let
-              appendToHomeDir = path: "${cfg.home}/${path}";
-            in
-            {
-              enable = true;
-              setSessionVariables = true;
-              desktop = appendToHomeDir "desktop";
-              documents = appendToHomeDir "documents";
-              download = appendToHomeDir "downloads";
-              music = appendToHomeDir "music";
-              pictures = appendToHomeDir "pictures";
-              publicShare = appendToHomeDir "public";
-              templates = appendToHomeDir "templates";
-              videos = appendToHomeDir "videos";
-            };
-        };
-
-        home = {
-          file =
-            lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-              "documents/.keep".text = "";
-              "downloads/.keep".text = "";
-              "files/.keep".text = "";
-              "music/.keep".text = "";
-              "pictures/.keep".text = "";
-              "videos/.keep".text = "";
-            }
-            // lib.optionalAttrs (cfg.icon != null) {
-              ".face".source = cfg.icon;
-              ".face.icon".source = cfg.icon;
-              "pictures/${cfg.icon.fileName or (builtins.baseNameOf cfg.icon)}".source = cfg.icon;
-            };
-
-          homeDirectory = mkDefault cfg.home;
-
-          shellAliases = { };
-
-          username = mkDefault cfg.name;
-        };
-      }
-    ]))
+        homeDirectory = mkDefault cfg.home;
+        username = mkDefault cfg.name;
+      };
+    })
   ];
 }

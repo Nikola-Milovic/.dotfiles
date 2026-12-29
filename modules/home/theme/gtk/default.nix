@@ -7,9 +7,8 @@
   ...
 }:
 let
-  inherit (lib) mkIf mkDefault types;
+  inherit (lib) mkIf types;
   inherit (lib.${namespace})
-    boolToNum
     mkBoolOpt
     mkOpt
     nested-default-attrs
@@ -26,7 +25,6 @@ in
 {
   options.${namespace}.theme.gtk = {
     enable = mkBoolOpt false "Whether to customize GTK and apply themes.";
-    # usePortal = mkBoolOpt false "Whether to use the GTK Portal.";
 
     cursor = {
       name = mkOpt types.str "catppuccin-macchiato-blue-cursors" "The name of the cursor theme to apply.";
@@ -66,16 +64,14 @@ in
         gtk3.out # for gtk-launch
       ];
 
-      pointerCursor = mkDefault {
+      pointerCursor = {
         enable = true;
         inherit (cfg.cursor) name package size;
         x11.enable = true;
       };
 
       sessionVariables = {
-        # https://github.com/NixOS/nixpkgs/pull/179204
-        # GTK_USE_PORTAL = "${toString (boolToNum cfg.usePortal)}";
-        CURSOR_THEME = mkDefault cfg.cursor.name;
+        CURSOR_THEME = cfg.cursor.name;
       };
     };
 

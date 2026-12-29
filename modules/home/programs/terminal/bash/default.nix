@@ -1,7 +1,4 @@
 {
-  options,
-  inputs,
-  system,
   pkgs,
   config,
   namespace,
@@ -14,7 +11,7 @@ let
   cfg = config.${namespace}.programs.terminal.bash;
 in
 {
-  options.${namespace}.programs.terminal.bash = with types; {
+  options.${namespace}.programs.terminal.bash = {
     enable = mkBoolOpt false "Enable Bash";
   };
 

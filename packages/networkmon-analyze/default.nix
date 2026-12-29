@@ -10,7 +10,6 @@ pkgs.writeShellApplication {
     coreutils
     gawk
     gnugrep
-    gnused
     iproute2
     networkmanager
     tailscale

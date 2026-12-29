@@ -1,17 +1,16 @@
 {
-  options,
   config,
   namespace,
   lib,
   ...
 }:
-with lib;
-with lib.${namespace};
 let
+  inherit (lib) mkEnableOption mkIf;
+
   cfg = config.${namespace}.services.ssh;
 in
 {
-  options.${namespace}.services.ssh = with types; {
+  options.${namespace}.services.ssh = {
     enable = mkEnableOption "SSH";
   };
 
@@ -42,10 +41,10 @@ in
       };
       settings = {
         PasswordAuthentication = false;
-        AllowUsers = [ "nikola" ]; # Allows all users by default. Can be [ "user1" "user2" ]
+        AllowUsers = [ config.${namespace}.user.name ];
         UseDns = true;
         X11Forwarding = false;
-        PermitRootLogin = "no"; # "yes", "without-password", "prohibit-password", "forced-commands-only", "no"
+        PermitRootLogin = "no";
       };
     };
   };

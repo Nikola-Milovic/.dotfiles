@@ -11,25 +11,14 @@ let
     mkEnableOption
     mkIf
     mkForce
-    getExe'
     ;
-  inherit (lib.${namespace}) mkOpt mkBoolOpt enabled;
+  inherit (lib.${namespace}) mkOpt enabled;
   inherit (config.${namespace}) user;
 
   cfg = config.${namespace}.programs.terminal.git;
 
-  aliases = import ./aliases.nix;
   ignores = import ./ignores.nix;
-
 in
-# tokenExports =
-#   lib.optionalString osConfig.${namespace}.security.sops.enable # Bash
-#     ''
-#       GITHUB_TOKEN="$(cat ${config.sops.secrets."github/access-token".path})"
-#       export GITHUB_TOKEN
-#       GH_TOKEN="$(cat ${config.sops.secrets."github/access-token".path})"
-#       export GH_TOKEN
-#     '';
 {
   options.${namespace}.programs.terminal.git = {
     enable = mkEnableOption "Git";
@@ -53,7 +42,6 @@ in
       bfg-repo-cleaner
       git-crypt
       git-filter-repo
-      git-lfs
       gitflow
       gitleaks
       gitlint
@@ -92,6 +80,7 @@ in
         package = pkgs.gitFull;
         inherit (cfg) includes;
         inherit (ignores) ignores;
+        lfs = enabled;
 
         signing = {
           key = cfg.signingKey;
@@ -103,13 +92,6 @@ in
             name = cfg.userName;
             email = cfg.userEmail;
           };
-
-          alias = aliases.aliases;
-
-          # credential = {
-          #   helper = ''${getExe' config.programs.git.package "git-credential-libsecret"}'';
-          #   useHttpPath = true;
-          # };
 
           url = {
             "ssh://git@github.com/" = {
@@ -124,8 +106,6 @@ in
           init = {
             defaultBranch = "main";
           };
-
-          lfs = enabled;
 
           pull = {
             rebase = true;
@@ -169,12 +149,6 @@ in
           version = "1";
         };
       };
-
-      # bash.initExtra = tokenExports;
-    };
-
-    home = {
-      inherit (aliases) shellAliases;
     };
   };
 }

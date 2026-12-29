@@ -1,5 +1,4 @@
 {
-  options,
   config,
   osConfig ? { },
   lib,
@@ -11,7 +10,6 @@ let
   inherit (lib)
     types
     mkIf
-    optionalString
     getExe
     ;
   inherit (lib.${namespace}) enabled mkOpt mkBoolOpt;
@@ -41,7 +39,7 @@ in
 
   config = mkIf cfg.enable {
     # Desktop additions
-    custom = {
+    ${namespace} = {
       desktop = {
         filemanagers.nemo = enabled;
         addons = {
@@ -62,12 +60,10 @@ in
 
     home = {
       packages = with pkgs; [
-        # xwaylandvideobridge
         swaylock
         swayidle
         xwayland
         sway-contrib.grimshot
-        swaylock-fancy
 
         custom.monitor-control
         custom.gammastep-helper
@@ -80,8 +76,6 @@ in
         libinput
         playerctl
         brightnessctl
-        glib # for gsettings
-        # gtk3.out # for gtk-launch
         gnome-control-center
       ];
 
@@ -126,8 +120,6 @@ in
       config = {
         modifier = cfg.modifier;
         bars = [ ];
-        # Use Mouse+$mod to drag floating windows to their wanted position
-        floating.modifier = cfg.modifier;
         terminal = getExe cfg.term;
         menu = cfg.launcherCmd;
         input = {
@@ -144,6 +136,8 @@ in
           border = 0;
         };
         floating = {
+          # Use Mouse+$mod to drag floating windows to their wanted position
+          modifier = cfg.modifier;
           titlebar = false;
           border = 0;
         };

@@ -1,5 +1,4 @@
 {
-  options,
   pkgs,
   config,
   namespace,
@@ -7,11 +6,11 @@
   ...
 }:
 let
-  inherit (lib) types mkEnableOption mkIf;
+  inherit (lib) mkEnableOption mkIf;
   cfg = config.${namespace}.programs.terminal.devenv;
 in
 {
-  options.${namespace}.programs.terminal.devenv = with types; {
+  options.${namespace}.programs.terminal.devenv = {
     enable = mkEnableOption "devenv";
   };
 

@@ -6,7 +6,7 @@
   ...
 }:
 let
-  inherit (lib) mkEnableOption;
+  inherit (lib) mkEnableOption mkIf;
 
   cfg = config.${namespace}.programs.graphical.vlc;
 in
@@ -15,5 +15,5 @@ in
     enable = mkEnableOption "vlc";
   };
 
-  config = lib.mkIf cfg.enable { home.packages = [ pkgs.vlc ]; };
+  config = mkIf cfg.enable { home.packages = [ pkgs.vlc ]; };
 }

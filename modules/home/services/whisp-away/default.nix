@@ -85,6 +85,6 @@ in
     };
 
     # wtype is needed for Wayland typing mode
-    home.packages = lib.mkIf (!cfg.useClipboard) [ pkgs.wtype ];
+    home.packages = mkIf (!cfg.useClipboard) [ pkgs.wtype ];
   };
 }

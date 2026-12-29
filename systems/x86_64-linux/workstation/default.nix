@@ -1,12 +1,10 @@
 {
-  inputs,
   pkgs,
   lib,
   namespace,
   ...
 }:
 let
-  inherit (lib) mkForce;
   inherit (lib.${namespace})
     disabled
     enabled

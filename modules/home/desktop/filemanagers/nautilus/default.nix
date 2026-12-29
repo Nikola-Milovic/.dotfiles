@@ -1,5 +1,4 @@
 {
-  options,
   config,
   lib,
   pkgs,
@@ -7,17 +6,17 @@
   ...
 }:
 let
-  inherit (lib) mkEnableOption types mkIf;
+  inherit (lib) mkEnableOption mkIf;
   cfg = config.${namespace}.desktop.filemanagers.nautilus;
 in
 {
-  options.${namespace}.desktop.filemanagers.nautilus = with types; {
+  options.${namespace}.desktop.filemanagers.nautilus = {
     enable = mkEnableOption "Gnome file manager";
   };
 
   config = mkIf cfg.enable {
-    home.packages = with pkgs; [ nautilus ];
+    home.packages = [ pkgs.nautilus ];
 
-    custom.desktop.wms.sway.filemanager = pkgs.nautilus;
+    ${namespace}.desktop.wms.sway.filemanager = pkgs.nautilus;
   };
 }

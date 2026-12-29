@@ -107,7 +107,7 @@ Current examples:
 
 - `ghostty` and `wezterm` are Homebrew casks in `modules/darwin/apps/terminals/default.nix`
 - `worktrunk` is a Homebrew formula on macOS
-- `worktrunk` is installed from its upstream Nix flake on Linux
+- `worktrunk` is installed from nixpkgs (`pkgs.worktrunk`) on Linux
 
 ## Darwin MacBook
 
@@ -222,5 +222,4 @@ Heavy inspiration and borrowed patterns from:
 - [ ] Evaluate [Looking Glass](https://looking-glass.io/) as an alternative to dual-booting
 - [ ] [YubiKey](https://github.com/drduh/YubiKey-Guide) setup
 - [ ] Fix sway brightness hotkeys
-- [ ] Wrong audio device picked as default
 - [ ] BTRFS rollback not working

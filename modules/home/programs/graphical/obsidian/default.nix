@@ -1,5 +1,4 @@
 {
-  options,
   pkgs,
   config,
   namespace,
@@ -7,11 +6,11 @@
   ...
 }:
 let
-  inherit (lib) types mkIf mkEnableOption;
+  inherit (lib) mkIf mkEnableOption;
   cfg = config.${namespace}.programs.graphical.obsidian;
 in
 {
-  options.${namespace}.programs.graphical.obsidian = with types; {
+  options.${namespace}.programs.graphical.obsidian = {
     enable = mkEnableOption "obsidian";
   };
 

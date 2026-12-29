@@ -6,7 +6,7 @@
   ...
 }:
 let
-  inherit (lib) mkEnableOption mkForce;
+  inherit (lib) mkEnableOption mkForce mkIf;
 
   cfg = config.${namespace}.theme.vanilla-dmz-cursor;
 in
@@ -15,8 +15,7 @@ in
     enable = mkEnableOption "vanilla dmz cursor";
   };
 
-  config = lib.mkIf cfg.enable {
-    # home.file.".icons/vanilla-dmz".source = "${pkgs.vanilla-dmz}/share/icons/Vanilla-DMZ";
+  config = mkIf cfg.enable {
     ${namespace}.theme.gtk.cursor = mkForce {
       package = pkgs.vanilla-dmz;
       name = "Vanilla-DMZ";

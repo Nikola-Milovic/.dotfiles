@@ -6,17 +6,15 @@
   ...
 }:
 let
-  inherit (lib) types mdDoc mkAliasDefinitions;
+  inherit (lib) types mkAliasDefinitions;
   inherit (lib.${namespace}) mkOpt;
 
   cfg = config.${namespace}.home;
 in
 {
   options.${namespace}.home = with types; {
-    file = mkOpt attrs { } (mdDoc "A set of files to be managed by home-manager's `home.file`.");
-    configFile = mkOpt attrs { } (
-      mdDoc "A set of files to be managed by home-manager's `xdg.configFile`."
-    );
+    file = mkOpt attrs { } "A set of files to be managed by home-manager's `home.file`.";
+    configFile = mkOpt attrs { } "A set of files to be managed by home-manager's `xdg.configFile`.";
     extraOptions = mkOpt attrs { } "Options to pass directly to home-manager.";
   };
 

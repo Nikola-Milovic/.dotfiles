@@ -6,7 +6,7 @@
   ...
 }:
 let
-  inherit (lib) types mkDefault mkIf;
+  inherit (lib) types mkIf;
   inherit (lib.${namespace}) mkBoolOpt mkOpt;
 
   cfg = config.${namespace}.theme.qt;
@@ -16,10 +16,10 @@ in
     enable = mkBoolOpt false "Whether to customize qt and apply themes.";
 
     theme = {
-      name = mkOpt str "Catppuccin-Macchiato-Blue" "The name of the kvantum theme to apply.";
+      name = mkOpt str "catppuccin-macchiato-blue" "The name of the kvantum theme to apply.";
       package = mkOpt package (pkgs.catppuccin-kvantum.override {
         accent = "blue";
-        variant = "Macchiato";
+        variant = "macchiato";
       }) "The package to use for the theme.";
     };
 
@@ -50,7 +50,6 @@ in
         stylesheets = mkOpt (types.nullOr (types.listOf types.str)) null "Stylesheets"; # You might need to adjust this depending on Nix version
         toolbutton_style = mkOpt types.str "kvantum" "Toolbutton style";
         underline_shortcut = mkOpt types.int 1 "Whether to underline shortcuts";
-        # wheel_scroll_lines = 3;
       };
 
       Troubleshooting = {
@@ -70,15 +69,12 @@ in
         # libsForQt5 = qt5
         kdePackages.breeze-icons
         kdePackages.qqc2-desktop-style
-        kdePackages.qt6ct
-        kdePackages.qtwayland # qt6
         kdePackages.breeze.qt5
         qt5.qtwayland # qt5
-        libsForQt5.qt5ct
         libsForQt5.qtstyleplugin-kvantum
         libsForQt5.qtstyleplugins
         qt6.qtsvg # needed to load breeze icons
-        qt6.qtwayland
+        qt6.qtwayland # qt6
         qt6Packages.qtstyleplugin-kvantum
       ];
 
@@ -95,7 +91,6 @@ in
     };
 
     xdg.configFile = {
-      "Kvantum".source = ./Kvantum;
       "qt5ct/qt5ct.conf".text = lib.generators.toINI { } cfg.settings;
       "qt6ct/qt6ct.conf".text = lib.generators.toINI { } cfg.settings;
     };
@@ -107,7 +102,16 @@ in
         name = "qtct";
       };
 
-      style = mkDefault { name = "qt6ct-style"; };
+      style = {
+        name = "kvantum";
+        inherit (cfg.theme) package;
+      };
+
+      kvantum = {
+        enable = true;
+        themes = [ cfg.theme.package ];
+        settings.General.theme = cfg.theme.name;
+      };
     };
   };
 }

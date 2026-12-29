@@ -7,7 +7,7 @@ in
 {
   backlight =
     let
-      brightnessctl = lib.getExe pkgs.brightnessctl;
+      brightnessctl = getExe pkgs.brightnessctl;
     in
     {
       format = "{icon}";

@@ -13,8 +13,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    catppuccin-cursors.url = "github:catppuccin/cursors";
-
     catppuccin = {
       url = "github:catppuccin/nix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -49,11 +47,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nix-index-database = {
-      url = "github:nix-community/nix-index-database";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     whisp-away = {
       url = "github:Nikola-Milovic/whisp-away";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -61,11 +54,6 @@
 
     desloppify = {
       url = "github:Nikola-Milovic/desloppify";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    worktrunk = {
-      url = "github:max-sixty/worktrunk";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -95,7 +83,6 @@
       homes.modules = with inputs; [
         catppuccin.homeModules.catppuccin
         sops-nix.homeManagerModules.sops
-        nix-index-database.homeModules.nix-index
         whisp-away.nixosModules.home-manager
       ];
 

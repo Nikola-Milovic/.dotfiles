@@ -1,11 +1,8 @@
 {
-  inputs,
   mkShell,
   pkgs,
   ...
 }:
-let
-in
 mkShell {
   packages = with pkgs; [
     go
@@ -16,6 +13,4 @@ mkShell {
     gotools
     gomodifytags
   ];
-
-  shellHook = "";
 }
