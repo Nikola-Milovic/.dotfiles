@@ -1,6 +1,6 @@
 ---
 description: Register of version pins, overlays, and source patches that exist only to work around upstream bugs, with the condition for removing each one.
-updated_at: 2026-12-29
+updated_at: 2026-12-30
 ---
 
 # Pins and patches
@@ -9,6 +9,21 @@ Every entry here is a deviation from plain nixpkgs that should disappear once
 upstream catches up. When you touch one of these files, check whether its
 removal condition is met. Keep this list in sync with the `TODO` comments at
 the locations named below.
+
+## Homebrew updates with immutable taps
+
+`modules/darwin/system/homebrew/default.nix` makes explicit `brew update`
+skip Git operations when taps are immutable. Homebrew otherwise tries to
+create `.git` inside the read-only `homebrew-core` snapshot even with
+`HOMEBREW_NO_AUTO_UPDATE=1`.
+
+Run `just brew-update` to refresh the nix-homebrew, core and cask pins.
+Review `git diff -- flake.lock` before applying them with `just darwin-switch`.
+This leaves automatic package upgrades disabled.
+
+Remove the patch once upstream skips Git initialization for immutable taps.
+Verify that `brew update` succeeds without creating `.git` in the core tap
+and that `brew info worktrunk` still reads the pinned formula.
 
 ## RustDesk: pipewire in buildInputs
 

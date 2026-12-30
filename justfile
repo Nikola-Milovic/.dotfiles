@@ -8,7 +8,7 @@ hm := "github:nix-community/home-manager/release-26.11"
 darwin_rebuild := "github:nix-darwin/nix-darwin/nix-darwin-26.11#darwin-rebuild"
 
 default:
-    @printf '%s\n' 'switch' 'hm-switch' 'darwin-switch' 'nixos-switch'
+    @printf '%s\n' 'switch' 'hm-switch' 'darwin-switch' 'brew-update' 'nixos-switch'
 
 switch:
     case "$(uname -s)" in \
@@ -38,6 +38,10 @@ darwin-switch host=darwin_host:
     else \
       sudo nix run {{darwin_rebuild}} -- switch --flake .#{{host}}; \
     fi
+
+# Refresh Homebrew and the official tap pins for review before darwin-switch.
+brew-update:
+    nix flake update nix-homebrew homebrew-core homebrew-cask
 
 nixos-switch host=nixos_host:
     sudo nixos-rebuild switch --flake .#{{host}}
