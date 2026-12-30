@@ -29,6 +29,10 @@ with lib.${namespace};
       defaultSopsFile = lib.snowfall.fs.get-file "secrets/users/nikola/secrets.yaml";
     };
 
+    services = {
+      ssd-guard = enabled;
+    };
+
     desktop.wms.aerospace = disabled;
   };
 }

@@ -16,8 +16,6 @@ in
   };
 
   config = mkIf cfg.enable {
-    environment.systemPackages = with pkgs; [ polkit_gnome ];
-
     security.polkit = {
       enable = true;
       extraArgs = mkDefault [ "--log-level=notice" ];

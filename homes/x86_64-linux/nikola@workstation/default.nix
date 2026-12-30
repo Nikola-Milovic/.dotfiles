@@ -70,6 +70,7 @@ with lib.${namespace};
     };
 
     services = {
+      ssd-guard = enabled;
       syncthing = enabled;
       whisp-away = {
         enable = true;

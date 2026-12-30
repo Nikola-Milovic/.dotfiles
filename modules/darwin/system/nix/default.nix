@@ -14,6 +14,7 @@ in
 {
   options.${namespace}.system.nix = {
     enable = mkBoolOpt false "Whether to manage nix-darwin Nix settings.";
+    gcRetentionDays = mkOpt types.str "7d" "How many days of GC-able Nix store data to retain.";
     trustedUsers = mkOpt (types.listOf types.str) [
       "@admin"
       config.system.primaryUser
@@ -23,6 +24,13 @@ in
   config = mkIf cfg.enable {
     nix = {
       package = pkgs.nix;
+
+      gc = {
+        automatic = true;
+        options = "--delete-older-than ${cfg.gcRetentionDays}";
+      };
+
+      optimise.automatic = true;
 
       settings = {
         experimental-features = [

@@ -150,13 +150,41 @@ in
         gitui.enable = true;
         glamour.enable = true;
         k9s.enable = true;
-        lazygit.enable = true;
         sway.enable = true;
         waybar.enable = true;
         zellij.enable = true;
       };
 
       programs.fzf.colors = fzfColors;
+
+      # Upstream catppuccin/lazygit still places `authorColors` under `gui`
+      # instead of `gui.theme`, causing lazygit >= 0.66 to attempt an in-place
+      # migration against a read-only /nix/store path via LG_CONFIG_FILE.
+      programs.lazygit.settings.gui.theme = {
+        activeBorderColor = [
+          palette.${cfg.accent}.hex
+          "bold"
+        ];
+        inactiveBorderColor = [ palette.subtext0.hex ];
+        searchingActiveBorderColor = [ palette.yellow.hex ];
+        optionsTextColor = [ palette.blue.hex ];
+        selectedLineBgColor = [ palette.surface0.hex ];
+        inactiveViewSelectedLineBgColor = [ palette.overlay0.hex ];
+        cherryPickedCommitFgColor = [ palette.${cfg.accent}.hex ];
+        cherryPickedCommitBgColor = [ palette.surface1.hex ];
+        markedBaseCommitFgColor = [ palette.blue.hex ];
+        markedBaseCommitBgColor = [ palette.yellow.hex ];
+        unstagedChangesColor = [ palette.red.hex ];
+        defaultFgColor = [ palette.text.hex ];
+        authorColors."*" = palette.lavender.hex;
+      };
+
+      # Clear any inherited read-only LG_CONFIG_FILE in existing sessions.
+      programs.bash.initExtra = ''
+        case "''${LG_CONFIG_FILE-}" in
+          *-catppuccin-lazygit-*) unset LG_CONFIG_FILE ;;
+        esac
+      '';
 
       wayland.windowManager.sway = {
         config.colors = {

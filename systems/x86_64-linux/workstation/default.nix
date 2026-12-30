@@ -26,6 +26,12 @@ in
   # promptless direct KMS capture, bypassing the desktop portal.
   programs.gpu-screen-recorder.enable = true;
 
+  # Monitor NVMe SMART critical warnings, temperature, and media errors.
+  services.smartd = {
+    enable = true;
+    notifications.systembus-notify.enable = true;
+  };
+
   # --------------
   custom = {
     virtualisation.kvm = enabled;
@@ -40,14 +46,14 @@ in
       # NEVER DISABLE IMPERMANENCE
       impermanence = {
         enable = true;
-        device = "/dev/nvme1n1p2";
+        device = "/dev/disk/by-partlabel/nixos-root";
         userDirectories = [ ".config/gpu-screen-recorder" ];
       };
 
       disko.btrfs = {
         enable = true;
         swapSize = "64G";
-        device = "/dev/nvme0n1";
+        device = "/dev/disk/by-id/nvme-CT2000T500SSD8_240646EA8F78";
       };
     };
 
