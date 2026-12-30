@@ -437,12 +437,12 @@ def read_nvme_devices_linux() -> list[dict[str, Any]]:
     return devices
 
 
-def _read_darwin_root_disk_info() -> dict[str, Any]:
+def _diskutil(*args: str) -> dict[str, Any]:
     if not os.path.exists("/usr/sbin/diskutil"):
         return {}
     try:
         res = subprocess.run(
-            ["/usr/sbin/diskutil", "info", "-plist", "/"],
+            ["/usr/sbin/diskutil", *args],
             capture_output=True,
             check=False,
             timeout=5,
@@ -456,32 +456,20 @@ def _read_darwin_root_disk_info() -> dict[str, Any]:
     return {}
 
 
-def _extract_darwin_media(node: dict[str, Any]) -> tuple[str | None, str | None, int]:
-    """Find whole-disk BSD Name (e.g. disk0), media model, and size under IOBlockStorageDriver."""
-    bsd = node.get("BSD Name")
-    if isinstance(bsd, str) and node.get("Whole") is True:
-        name = str(node.get("IORegistryEntryName") or "Apple SSD").replace(" Media", "").strip()
-        size = int(node.get("Size") or 0)
-        return bsd, name, size
-    for child in node.get("IORegistryEntryChildren") or []:
-        if isinstance(child, dict):
-            found_bsd, found_name, found_size = _extract_darwin_media(child)
-            if found_bsd:
-                return found_bsd, found_name, found_size
-    return None, None, 0
-
-
 def read_nvme_devices_darwin() -> list[dict[str, Any]]:
     devices: list[dict[str, Any]] = []
     if not os.path.exists("/usr/sbin/ioreg"):
         return devices
 
-    root_info = _read_darwin_root_disk_info()
-    smart_status = str(root_info.get("SMARTStatus") or "n/a")
+    # Disk images can report SolidState=true, even for large virtual disks.
+    physical = _diskutil("list", "-plist", "physical").get("WholeDisks", [])
+    if not isinstance(physical, list) or not physical:
+        return devices
 
     try:
         res = subprocess.run(
-            ["/usr/sbin/ioreg", "-r", "-c", "IOBlockStorageDriver", "-a"],
+            # -l includes the BSD name and Whole flag on the child IOMedia.
+            ["/usr/sbin/ioreg", "-r", "-c", "IOBlockStorageDriver", "-a", "-l", "-d", "2"],
             capture_output=True,
             check=False,
             timeout=5,
@@ -495,31 +483,32 @@ def read_nvme_devices_darwin() -> list[dict[str, Any]]:
         return devices
 
     seen_names: set[str] = set()
-    for idx, entry in enumerate(roots):
+    for entry in roots:
         if not isinstance(entry, dict):
             continue
         stats = entry.get("Statistics")
-        if not isinstance(stats, dict) or "Bytes (Write)" not in stats:
+        if not isinstance(stats, dict) or not isinstance(stats.get("Bytes (Write)"), int):
             continue
-        write_bytes = int(stats.get("Bytes (Write)") or 0)
-        bsd_name, model, media_size = _extract_darwin_media(entry)
-        # Skip small virtual / DMG disk images (< 8 GiB) when size is known.
-        if media_size and media_size < 8 * GIB:
-            continue
-        dev_name = bsd_name or f"disk{idx}"
-        if dev_name in seen_names:
-            continue
-        seen_names.add(dev_name)
-        devices.append(
-            {
-                "name": dev_name,
-                "model": model or "Apple SSD",
-                "firmware": "apple",
-                "temp_c": None,
-                "smart": smart_status if dev_name == "disk0" else "n/a",
-                "write_bytes": write_bytes,
-            }
-        )
+        for media in entry.get("IORegistryEntryChildren") or []:
+            if not isinstance(media, dict) or media.get("Whole") is not True:
+                continue
+            name = media.get("BSD Name")
+            if not isinstance(name, str) or name not in physical or name in seen_names:
+                continue
+            info = _diskutil("info", "-plist", name)
+            if info.get("SolidState") is not True:
+                continue
+            seen_names.add(name)
+            devices.append(
+                {
+                    "name": name,
+                    # Never compare real counters with the old index-based disk labels.
+                    "history_key": f"iokit:{name}:{entry.get('IORegistryEntryID', '')}",
+                    "model": info.get("MediaName") or media.get("IORegistryEntryName") or "SSD",
+                    "smart": info.get("SMARTStatus") or "n/a",
+                    "write_bytes": stats["Bytes (Write)"],
+                }
+            )
     return devices
 
 
@@ -530,7 +519,7 @@ def read_nvme_devices() -> list[dict[str, Any]]:
 def read_root_space() -> tuple[int, int]:
     """Return (free_bytes, total_bytes) for /."""
     if IS_DARWIN:
-        info = _read_darwin_root_disk_info()
+        info = _diskutil("info", "-plist", "/")
         free_b = info.get("APFSContainerFree") or info.get("FreeSpace")
         total_b = info.get("APFSContainerSize") or info.get("TotalSize")
         if isinstance(free_b, int) and isinstance(total_b, int) and total_b > 0:
@@ -635,29 +624,30 @@ def check_nvme_writes(
 
     for dev in devices:
         name = dev["name"]
+        key = dev.get("history_key", name)
 
         # Hardware SMART status check on macOS (Linux uses smartd).
         smart = str(dev.get("smart") or "n/a")
         if IS_DARWIN and smart not in {"Verified", "Not Supported", "n/a", "ok"}:
-            if now - float(smart_alerts.get(name, 0.0)) >= 21600:
+            if now - float(smart_alerts.get(key, 0.0)) >= 21600:
                 notify(
                     "SSD SMART Health Warning",
                     f"{name} ({dev['model']}) reported SMART status: {smart}",
                     urgency="critical",
                 )
-                smart_alerts[name] = now
+                smart_alerts[key] = now
 
-        hist = histories.setdefault(name, [])
+        hist = histories.setdefault(key, [])
         if hist and int(dev["write_bytes"]) < int(hist[-1]["bytes"]):
             hist.clear()
         hist.append({"ts": now, "bytes": dev["write_bytes"]})
         cutoff = now - 4200
-        histories[name] = [s for s in hist if float(s["ts"]) >= cutoff]
-        hist = histories[name]
+        histories[key] = [s for s in hist if float(s["ts"]) >= cutoff]
+        hist = histories[key]
 
         w10 = bytes_written_in_window(hist, 600, now)
         w60 = bytes_written_in_window(hist, 3600, now)
-        last_alert = float(alerts.get(name, 0.0))
+        last_alert = float(alerts.get(key, 0.0))
 
         if now - last_alert < cooldown_sec:
             continue
@@ -674,7 +664,7 @@ def check_nvme_writes(
             if writers:
                 body += f"\nTop user writers: {', '.join(writers)}"
             notify("High SSD Write Activity", body, urgency="critical")
-            alerts[name] = now
+            alerts[key] = now
 
     state["proc_writes"] = curr_procs
 
@@ -748,7 +738,8 @@ def print_status(args: argparse.Namespace) -> int:
         print("  No NVMe/SSD block statistics detected.")
     for dev in devices:
         name = dev["name"]
-        hist = list(histories.get(name, [])) + [{"ts": now, "bytes": dev["write_bytes"]}]
+        key = dev.get("history_key", name)
+        hist = list(histories.get(key, [])) + [{"ts": now, "bytes": dev["write_bytes"]}]
         w10 = bytes_written_in_window(hist, 600, now)
         w60 = bytes_written_in_window(hist, 3600, now)
         if IS_DARWIN:
